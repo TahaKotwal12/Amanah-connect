@@ -19,7 +19,7 @@ import { StatusBadge } from '@/shared/components/ui/status-badge'
 import { useListState } from '@/shared/hooks/useListState'
 import type { DefaulterView, FeePlanView, ReceiptView } from '@/types'
 import { fetchReceiptPdf } from '../api/billing'
-import { FEE_AUDIENCES, FEE_FREQUENCIES, FEE_KINDS } from '../billingSchemas'
+import { FEE_AUDIENCES } from '../billingSchemas'
 import {
   useDefaulters,
   useFeePlans,
@@ -50,16 +50,16 @@ export function FeePlansTab({
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-prose text-sm text-muted">
-          A fee plan says what members are charged and how often. Billing a plan creates one invoice
-          per member for the period.
+          A monthly charge is an amount taken from members every month, for everyone, one group, or
+          members you choose. Bills go out by email on the 1st. The collect-on day is the due date.
         </p>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={onGenerate} disabled={!write.allowed}>
-            Generate invoices
+            Bill this month now
           </Button>
           <Button onClick={() => setEditing('new')} disabled={!write.allowed}>
             <Plus aria-hidden="true" className="size-4" />
-            New fee plan
+            New monthly charge
           </Button>
         </div>
       </div>
@@ -72,9 +72,9 @@ export function FeePlansTab({
           retrying={plans.isFetching}
         />
       ) : plans.isLoading ? (
-        <Skeleton className="h-48" role="status" aria-label="Loading fee plans" />
+        <Skeleton className="h-48" role="status" aria-label="Loading monthly charges" />
       ) : plans.data && plans.data.length > 0 ? (
-        <ul aria-label="Fee plans" className="grid gap-3 md:grid-cols-2">
+        <ul aria-label="Monthly charges" className="grid gap-3 md:grid-cols-2">
           {plans.data.map((plan) => (
             <li
               key={plan.id}
@@ -86,16 +86,14 @@ export function FeePlansTab({
                   <Badge variant={plan.active ? 'success' : 'neutral'}>
                     {plan.active ? 'In use' : 'Retired'}
                   </Badge>
-                  {plan.autoGenerate ? <Badge variant="brand">Automatic</Badge> : null}
+                  {plan.autoGenerate ? <Badge variant="brand">Billed on the 1st</Badge> : null}
                 </div>
               </div>
               <p className="font-heading text-2xl font-semibold lining-nums tabular-nums text-brand-900">
                 {formatMoney(plan.amount, { currency })}
               </p>
               <p className="text-sm text-muted">
-                {label(FEE_KINDS, plan.kind)},{' '}
-                {label(FEE_FREQUENCIES, plan.frequency).toLowerCase()}
-                {plan.dueDay ? `, due on day ${plan.dueDay}` : ''}
+                Every month{plan.dueDay ? `, collected on day ${plan.dueDay}` : ''}
               </p>
               <p className="text-sm">
                 {label(FEE_AUDIENCES, plan.appliesTo)}
@@ -121,11 +119,11 @@ export function FeePlansTab({
         </ul>
       ) : (
         <EmptyState
-          title="No fee plans yet"
-          description="Create one, for example monthly maintenance, and bill it to every member in one go."
+          title="No monthly charges yet"
+          description="Add the amount you collect each month, and who pays it. Bills then go out by email on the 1st."
           action={
             write.allowed ? (
-              <Button onClick={() => setEditing('new')}>New fee plan</Button>
+              <Button onClick={() => setEditing('new')}>New monthly charge</Button>
             ) : undefined
           }
         />

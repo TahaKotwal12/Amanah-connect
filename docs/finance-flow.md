@@ -5,31 +5,32 @@ There is **no payment gateway**: members pay however they like (cash, UPI app, b
 the payment by recording it. The `PaymentGateway` interface has one implementation, `ManualGateway`; a real gateway
 would plug in behind the same interface later.
 
-## Phase 1: cash, and expenses divided among members
+## Phase 1: monthly charges, paid in cash
 
-The community admin side is deliberately small in this phase. **Only cash** is taken, and bills come from one place: an expense.
+The community admin side is deliberately small in this phase. **Only cash** is taken, and bills come from **monthly charges**.
 
 ```
-expense (money the community spent) ──Collect from members──▶ one invoice per member (equal share), bill emailed
+monthly charge (amount, collect-on day, who pays) ──1st of every month──▶ one invoice per member, bill emailed
 member pays cash ──admin records it on the invoice──▶ payment ──▶ receipt (PDF, emailed) ──▶ ledger income
+unpaid after the due date ──▶ OVERDUE ──▶ defaulters list, reminders
 ```
 
-* `POST /community/expenses/{id}/divide {memberIds?, dueDate, sendEmails?}` divides an expense **equally to the paisa**: the shares
-  always add up to exactly the expense, and the leftover paise go one each to the first members (so no two shares differ by more
-  than one paisa). With no `memberIds` it divides among every active member; with ids it bills just those (one id bills one member).
-  Each member gets an `ISSUED` invoice with a gap-free number and, if they have an address and agreed to emails, the bill by email.
-* An expense is divided **once**: while any share is live the call answers `409 EXPENSE_ALREADY_DIVIDED`. Cancel the unpaid shares
-  (`POST /invoices/{id}/cancel`) and it can be divided again. A share that has money received is reversed, never deleted.
-* Only a manual, current expense can be divided: not income, not a payment's posting, not a reversal, not an expense that was reversed.
-* `GET /community/expenses/{id}/shares` lists each member's share (an ordinary invoice) with what was paid, and the totals
-  (divided, collected, still to collect).
-* Cash is recorded on the invoice with the ordinary `POST /invoices/{id}/payments` (method `CASH`), which issues and emails the receipt.
-* Shares are tied to their expense by `invoices.expense_entry_id` (migration V17). A unique index allows one live share per
-  expense and member, so a double click or two admins at once cannot bill anyone twice.
-* **Switched off in the screens** (the code and API are kept): fee plans and generating invoices, creating an invoice by hand,
-  donations, the defaulters list and bulk reminders, reports, and the ledger category manager.
+* A monthly charge is a **fee plan** with frequency `MONTHLY`. An admin can add as many as they need, each with its own amount and
+  audience: every active member, one group, or members chosen by hand (so "everyone pays 500" and "these three also pay 200" can
+  both exist).
+* The collect-on day (1 to 28) is the plan's `dueDay`: it is the due date printed on the bill. The bill itself is created and
+  emailed on the 1st by the daily job (06:00 IST) when the charge is set to bill automatically (the default).
+* A charge created part-way through a month first bills on the 1st of the next month. **Bill this month now**
+  (`POST /community/invoices/generate`) bills the current month straight away; it is safe to repeat, bills nobody twice, and
+  picks up members who joined later.
+* Changing a charge's amount affects future bills only. Charges are never deleted; they are stopped.
+* Cash is recorded on the invoice with `POST /invoices/{id}/payments` (method `CASH`), which issues and emails the receipt.
+* The defaulters list and bulk reminders are on, as are the due and overdue reminder settings.
+* Expenses are plain ledger entries. Dividing an expense among members was removed (migration V18 dropped
+  `invoices.expense_entry_id`).
+* **Still off in the screens** (code and API kept): creating an invoice by hand, donations, reports, and the ledger category manager.
 * **UPI is off** (`app.billing.upi-enabled`, env `UPI_ENABLED`, default `false`): no pay link or QR in bills, and the admin screens
-  show cash only. Set it to `true` and uncomment the marked code in the screens to bring UPI back.
+  show cash only.
 
 ## The flow
 

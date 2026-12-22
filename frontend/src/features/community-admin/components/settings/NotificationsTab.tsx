@@ -124,7 +124,7 @@ function NotificationsForm({ settings }: { settings: SettingsView }) {
           )}
         />
         <p className="text-sm text-muted">
-          Bills are always emailed when you divide an expense, unless you untick that on the day.
+          Each monthly bill is emailed to the member when it is created.
         </p>
 
         {formError ? (

@@ -130,7 +130,7 @@ export const feePlanSchema = z
       context.addIssue({
         code: 'custom',
         path: ['autoGenerate'],
-        message: 'A plan that is billed once cannot be billed automatically',
+        message: 'A charge that is billed once cannot be billed automatically',
       })
     }
   })
@@ -146,7 +146,7 @@ export const EMPTY_FEE_PLAN: FeePlanInput = {
   appliesTo: 'ALL_ACTIVE',
   group: '',
   memberIds: [],
-  autoGenerate: false,
+  autoGenerate: true,
   active: true,
 }
 

@@ -384,9 +384,7 @@ async function fakeBilling(context: BrowserContext) {
   return { invoices, payments, ledger, keys }
 }
 
-// Phase 1 (cash only; bills come from dividing an expense): fee plans and "Generate invoices" are switched off, so this
-// flow has no screen. The test stays so it can be turned back on with the feature. See expense-shares.spec.ts.
-test.skip('generate invoices, record a partial payment, see the receipt and the income, then reverse', async ({
+test('bill the monthly charge, record a partial payment, see the receipt and the income, then reverse', async ({
   page,
   context,
 }) => {
@@ -395,9 +393,10 @@ test.skip('generate invoices, record a partial payment, see the receipt and the 
   // 1. Bill the fee plan. The preview creates nothing; the run says what it did.
   await page.goto('/admin/billing')
   await expect(page.getByRole('heading', { level: 1, name: 'Billing' })).toBeVisible()
-  await page.getByRole('button', { name: 'Generate invoices' }).click()
-  const wizard = page.getByRole('dialog', { name: 'Generate invoices' })
-  await wizard.getByRole('combobox', { name: 'Fee plan' }).click()
+  await page.getByRole('tab', { name: 'Monthly charges' }).click()
+  await page.getByRole('button', { name: 'Bill this month now' }).click()
+  const wizard = page.getByRole('dialog', { name: 'Bill this month now' })
+  await wizard.getByRole('combobox', { name: 'Monthly charge' }).click()
   await page.getByRole('option', { name: /Monthly maintenance/ }).click()
   await wizard.getByRole('button', { name: 'See what would happen' }).click()
   await expect(wizard.getByText('Nothing has been created yet.')).toBeVisible()
@@ -409,6 +408,7 @@ test.skip('generate invoices, record a partial payment, see the receipt and the 
   expect(platform.invoices).toHaveLength(2)
 
   // 2. Record a partial payment on the first invoice.
+  await page.getByRole('tab', { name: 'Invoices' }).click()
   await expect(page.getByRole('link', { name: 'INV-0001' })).toBeVisible()
   await page.getByRole('link', { name: 'INV-0001' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'INV-0001' })).toBeVisible()

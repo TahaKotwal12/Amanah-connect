@@ -88,7 +88,6 @@ export default function DashboardPage() {
           allowed={write.allowed}
           reason={write.reason}
         />
-        {/* "Create invoice" is off in phase 1: bills come from dividing an expense. */}
         <QuickAction
           to={`${paths.admin.billing}?new=payment`}
           label="Record payment"

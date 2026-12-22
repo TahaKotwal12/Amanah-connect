@@ -12,12 +12,8 @@ import {
 import { PageHeader } from '@/shared/components/ui/page-header'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import type { InvoiceView } from '@/types'
-// Phase 1: bills come from dividing an expense (Budget), so fee plans, generating invoices, new invoices and
-// the defaulters list are switched off here. Their components and API stay in the code.
-// import { DefaultersTab, FeePlansTab } from '../components/BillingTabs'
-// import { GenerateInvoicesWizard } from '../components/GenerateInvoicesWizard'
-// import { NewInvoiceSheet } from '../components/NewInvoiceSheet'
-import { ReceiptsTab } from '../components/BillingTabs'
+import { DefaultersTab, FeePlansTab, ReceiptsTab } from '../components/BillingTabs'
+import { GenerateInvoicesWizard } from '../components/GenerateInvoicesWizard'
 import { InvoiceActionDialogs, type InvoiceActionTarget } from '../components/InvoiceActionDialogs'
 import { InvoicesTab } from '../components/InvoicesTab'
 import { useInvoices } from '../hooks/useBilling'
@@ -26,9 +22,9 @@ import { useSettings } from '../hooks/useSettings'
 
 const TABS = [
   { id: 'invoices', label: 'Invoices' },
-  // { id: 'fee-plans', label: 'Fee plans' },
+  { id: 'fee-plans', label: 'Monthly charges' },
   { id: 'receipts', label: 'Receipts' },
-  // { id: 'defaulters', label: 'Defaulters' },
+  { id: 'defaulters', label: 'Defaulters' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 const isTab = (value: string | null): value is TabId => TABS.some((tab) => tab.id === value)
@@ -88,6 +84,7 @@ export default function BillingPage() {
   const requested = params.get('tab')
   const tab: TabId = isTab(requested) ? requested : 'invoices'
   const [action, setAction] = useState<InvoiceActionTarget | null>(null)
+  const [generating, setGenerating] = useState(false)
 
   // ?new=payment opens the invoice picker (the dashboard's "Record payment" quick action).
   const wanted = params.get('new')
@@ -106,7 +103,7 @@ export default function BillingPage() {
     <>
       <PageHeader
         title="Billing"
-        description="Bills for members' shares of an expense, the cash received, and receipts. To bill members, add an expense in Budget and choose Collect from members."
+        description="The monthly amount you collect from members, the bills sent, the cash received, and receipts."
       />
       {write.reason ? <p className="-mt-3 mb-4 text-sm text-muted">{write.reason}</p> : null}
 
@@ -134,11 +131,15 @@ export default function BillingPage() {
         <TabsContent value="invoices">
           <InvoicesTab currency={currency} />
         </TabsContent>
-        {/* <TabsContent value="fee-plans"><FeePlansTab currency={currency} onGenerate={...} /></TabsContent> */}
+        <TabsContent value="fee-plans">
+          <FeePlansTab currency={currency} onGenerate={() => setGenerating(true)} />
+        </TabsContent>
         <TabsContent value="receipts">
           <ReceiptsTab currency={currency} />
         </TabsContent>
-        {/* <TabsContent value="defaulters"><DefaultersTab currency={currency} /></TabsContent> */}
+        <TabsContent value="defaulters">
+          <DefaultersTab currency={currency} />
+        </TabsContent>
       </Tabs>
 
       <PickInvoiceDialog
@@ -150,6 +151,7 @@ export default function BillingPage() {
           setAction({ kind: 'pay', invoice })
         }}
       />
+      <GenerateInvoicesWizard open={generating} onOpenChange={setGenerating} currency={currency} />
       <InvoiceActionDialogs target={action} onClose={() => setAction(null)} currency={currency} />
     </>
   )

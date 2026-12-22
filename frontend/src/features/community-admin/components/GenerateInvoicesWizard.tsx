@@ -116,13 +116,13 @@ export function GenerateInvoicesWizard({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[92vh] max-w-xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Generate invoices</DialogTitle>
+          <DialogTitle>Bill this month now</DialogTitle>
           <DialogDescription>
             Bill a fee plan for a period. You see what would happen first, and running it again
             never bills anyone twice.
           </DialogDescription>
         </DialogHeader>
-        <Stepper steps={STEPS} current={step} label="Generate invoices" />
+        <Stepper steps={STEPS} current={step} label="Bill this month now" />
 
         {error ? (
           <p
@@ -136,7 +136,7 @@ export function GenerateInvoicesWizard({
         {step === 0 ? (
           <div className="grid gap-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="gen-plan">Fee plan</Label>
+              <Label htmlFor="gen-plan">Monthly charge</Label>
               <SimpleSelect
                 id="gen-plan"
                 options={activePlans.map((candidate) => ({
@@ -145,7 +145,7 @@ export function GenerateInvoicesWizard({
                 }))}
                 value={values.feePlanId}
                 onValueChange={(value) => setValues({ ...values, feePlanId: value })}
-                placeholder={plans.isLoading ? 'Loading fee plans' : 'Choose a fee plan'}
+                placeholder={plans.isLoading ? 'Loading monthly charges' : 'Choose a monthly charge'}
                 aria-invalid={errors.feePlanId !== undefined}
               />
               {errors.feePlanId ? (
@@ -221,7 +221,7 @@ export function GenerateInvoicesWizard({
             </p>
             <dl className="grid gap-2 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted">Fee plan</dt>
+                <dt className="text-muted">Monthly charge</dt>
                 <dd className="font-medium">{shown.feePlanName}</dd>
               </div>
               <div className="flex justify-between gap-3">

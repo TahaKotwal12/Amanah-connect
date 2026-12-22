@@ -9,7 +9,6 @@ import { Form, FormField } from '@/shared/components/ui/form-field'
 import { Input } from '@/shared/components/ui/input'
 import { MoneyInput } from '@/shared/components/ui/money-input'
 import { RadioGroup, RadioGroupItem } from '@/shared/components/ui/radio-group'
-import { SimpleSelect } from '@/shared/components/ui/select'
 import {
   Sheet,
   SheetContent,
@@ -22,8 +21,6 @@ import type { FeePlanView } from '@/types'
 import {
   EMPTY_FEE_PLAN,
   FEE_AUDIENCES,
-  FEE_FREQUENCIES,
-  FEE_KINDS,
   feePlanSchema,
   feePlanToForm,
   toCreateFeePlanRequest,
@@ -90,11 +87,11 @@ export function FeePlanSheet({ open, onOpenChange, plan }: FeePlanSheetProps) {
     <Sheet open={open} onOpenChange={close}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{plan ? `Edit ${plan.name}` : 'New fee plan'}</SheetTitle>
+          <SheetTitle>{plan ? `Edit ${plan.name}` : 'New monthly charge'}</SheetTitle>
           <SheetDescription>
             {plan
-              ? 'A new amount applies to future invoices only. The kind and how often it repeats cannot change.'
-              : 'What members are charged, how often, and who is charged.'}
+              ? 'A new amount applies to future bills only. Bills already sent do not change.'
+              : 'An amount taken from members every month. Add more than one charge if you need to.'}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -117,30 +114,6 @@ export function FeePlanSheet({ open, onOpenChange, plan }: FeePlanSheetProps) {
               {({ field, control }) => <Input {...field} {...control} autoComplete="off" />}
             </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField control={form.control} name="kind" label="Kind" required>
-                {({ field, control }) => (
-                  <SimpleSelect
-                    id={control.id}
-                    options={FEE_KINDS}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={editing}
-                  />
-                )}
-              </FormField>
-              <FormField control={form.control} name="frequency" label="How often" required>
-                {({ field, control }) => (
-                  <SimpleSelect
-                    id={control.id}
-                    options={FEE_FREQUENCIES}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={editing}
-                  />
-                )}
-              </FormField>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
               <FormField control={form.control} name="amount" label="Amount each" required>
                 {({ field, control }) => (
                   <MoneyInput
@@ -159,8 +132,8 @@ export function FeePlanSheet({ open, onOpenChange, plan }: FeePlanSheetProps) {
               <FormField
                 control={form.control}
                 name="dueDay"
-                label="Due on day"
-                description="Of the month, 1 to 28."
+                label="Collect on day"
+                description="Day of the month, 1 to 28. Shown on the bill as the due date."
               >
                 {({ field, control }) => <Input {...field} {...control} inputMode="numeric" />}
               </FormField>
@@ -213,7 +186,7 @@ export function FeePlanSheet({ open, onOpenChange, plan }: FeePlanSheetProps) {
 
             <div className="grid gap-3">
               <Switch
-                label="Bill automatically every period"
+                label="Send the bill automatically on the 1st of every month"
                 checked={watched.autoGenerate === true}
                 onCheckedChange={(checked) =>
                   form.setValue('autoGenerate', checked, {
@@ -229,8 +202,8 @@ export function FeePlanSheet({ open, onOpenChange, plan }: FeePlanSheetProps) {
               ) : null}
               {editing ? (
                 <Checkbox
-                  label="This plan is in use"
-                  description="Untick to retire it. Plans are never deleted, and past invoices stay."
+                  label="This charge is in use"
+                  description="Untick to stop it. Charges are never deleted, and past bills stay."
                   checked={watched.active === true}
                   onCheckedChange={(checked) =>
                     form.setValue('active', checked === true, { shouldDirty: true })
@@ -249,7 +222,7 @@ export function FeePlanSheet({ open, onOpenChange, plan }: FeePlanSheetProps) {
                 Cancel
               </Button>
               <Button type="submit" loading={busy}>
-                {plan ? 'Save changes' : 'Create fee plan'}
+                {plan ? 'Save changes' : 'Create monthly charge'}
               </Button>
             </div>
           </form>
