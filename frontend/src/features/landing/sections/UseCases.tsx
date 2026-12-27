@@ -1,40 +1,7 @@
-import { CalendarCheck, HandHeart, Megaphone, MessageSquareWarning, PiggyBank } from 'lucide-react'
 import { Card } from '@/shared/components/ui/card'
+import { SOLUTIONS, USE_CASES } from '../content'
 import { Reveal } from '../motion'
 import { SectionHeading } from '../SectionHeading'
-
-const USE_CASES = [
-  {
-    icon: CalendarCheck,
-    title: 'Collect monthly dues',
-    pitch: 'Set a fee once and invoices are created for every active member, every period.',
-    example: 'A monthly maintenance fee, billed on a due date you choose.',
-  },
-  {
-    icon: HandHeart,
-    title: 'Record donations',
-    pitch: 'Note every gift from a member or a visitor and give each one a receipt.',
-    example: 'A one-off festival donation, recorded in seconds.',
-  },
-  {
-    icon: PiggyBank,
-    title: 'Track spending against budget',
-    pitch: 'Log income and expenses by category and see where the money goes.',
-    example: 'Repairs and utilities set against what came in this quarter.',
-  },
-  {
-    icon: MessageSquareWarning,
-    title: 'Handle member complaints',
-    pitch: 'Capture each complaint, assign it, reply, and close it with a record of what was done.',
-    example: 'A leaking tap reported by a member, assigned and resolved with notes.',
-  },
-  {
-    icon: Megaphone,
-    title: 'Keep everyone informed',
-    pitch: 'Send announcements by email to everyone, to a group, or to chosen members.',
-    example: 'A notice about a planned water shutdown, sent to one block.',
-  },
-] as const
 
 export default function UseCases() {
   return (
@@ -42,9 +9,9 @@ export default function UseCases() {
       <div className="container grid gap-12">
         <SectionHeading
           id="solutions-title"
-          eyebrow="Solutions"
-          title="Everything Your Community Needs in One Platform"
-          intro="The same few jobs come up in every community. Amanah Connect handles each of them in one place."
+          eyebrow={SOLUTIONS.eyebrow}
+          title={SOLUTIONS.title}
+          intro={SOLUTIONS.intro}
         />
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
           {USE_CASES.map((item, index) => (
@@ -62,7 +29,7 @@ export default function UseCases() {
                   </h3>
                   <p className="mt-2 text-ink">{item.pitch}</p>
                   <p className="mt-3 border-s-2 border-gold-500 ps-3 text-sm text-muted">
-                    <span className="font-semibold text-gold-600">For example: </span>
+                    <span className="font-semibold text-gold-600">{SOLUTIONS.forExample}</span>
                     {item.example}
                   </p>
                 </Card>

@@ -1,53 +1,7 @@
-import {
-  DatabaseBackup,
-  FileDown,
-  KeyRound,
-  Lock,
-  ScrollText,
-  ShieldCheck,
-  UsersRound,
-} from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 import { Reveal } from '../motion'
 import { SectionHeading } from '../SectionHeading'
-
-/*
- * Every line below is something the system does today (see docs/security.md and docs/runbook.md).
- * No certifications, audits or uptime figures are claimed, because none are published.
- * CONFIRM BEFORE LAUNCH: "daily backups" describes the nightly dump in the runbook; check the
- * schedule is actually running in production.
- */
-const POINTS = [
-  {
-    icon: Lock,
-    title: 'Encrypted connections',
-    text: 'Everything travels over HTTPS (TLS 1.2 or newer). Passwords are never stored, only salted one-way hashes, and two-factor secrets are stored encrypted.',
-  },
-  {
-    icon: KeyRound,
-    title: 'Two-factor authentication',
-    text: 'Sign-in with an authenticator app and single-use recovery codes. It is required for our own staff and available to every community admin.',
-  },
-  {
-    icon: UsersRound,
-    title: 'Role-based access',
-    text: 'Each community sees only its own data. Platform staff and community admins have separate permissions, and access to your data by our staff is logged.',
-  },
-  {
-    icon: ScrollText,
-    title: 'Audit logs',
-    text: 'Sign-ins, payments, exports and changes are written to a log that cannot be edited. Each community can read its own.',
-  },
-  {
-    icon: DatabaseBackup,
-    title: 'Daily backups',
-    text: 'The database is backed up every night, and restores are tested on a regular schedule.',
-  },
-  {
-    icon: FileDown,
-    title: 'Your data, on request',
-    text: 'Export your community’s data whenever you want it, and have a member’s personal details erased when asked.',
-  },
-] as const
+import { SECURITY_POINTS as POINTS } from '../content'
 
 export default function Security() {
   return (

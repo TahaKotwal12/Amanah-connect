@@ -1,0 +1,357 @@
+/*
+ * Colours and motion for the redesigned home page (/new). Colours are RGB triplets so Tailwind can
+ * add opacity (see the `nl` colours in tailwind.config.js). The theme attribute sits on <html> only
+ * while /new is mounted, so dialogs and toasts, which render in <body>, follow it too, and nothing
+ * else in the app can see these values.
+ */
+html[data-nl-theme='light'] {
+  color-scheme: light;
+  --nl-bg: 250 250 247;
+  --nl-surface: 255 255 255;
+  --nl-sunken: 238 246 246;
+  --nl-text: 15 42 46;
+  --nl-muted: 79 100 104;
+  --nl-border: 208 226 226;
+  /* Form fields and other controls: 3.5:1 against the page and the surface. */
+  --nl-input: 111 138 141;
+  --nl-accent: 201 162 39;
+  --nl-accent-text: 138 106 18;
+  --nl-teal: 7 54 62;
+  --nl-on-teal: 255 255 255;
+  --nl-on-teal-muted: 214 239 239;
+  --nl-cta: 3 112 119;
+  --nl-on-cta: 255 255 255;
+  --nl-bar: 3 112 119;
+  --nl-tile: 255 255 255;
+  --nl-ok: 43 106 13;
+  --nl-ok-bg: 238 247 232;
+  --nl-warn: 181 71 8;
+  --nl-warn-bg: 255 244 229;
+  --nl-bad: 180 35 24;
+  --nl-bad-bg: 254 243 242;
+}
+
+html[data-nl-theme='dark'] {
+  color-scheme: dark;
+  --nl-bg: 4 24 28;
+  --nl-surface: 10 42 48;
+  --nl-sunken: 7 33 38;
+  --nl-text: 232 241 241;
+  --nl-muted: 157 181 184;
+  --nl-border: 28 72 80;
+  --nl-input: 94 138 144;
+  --nl-accent: 217 188 90;
+  --nl-accent-text: 224 199 104;
+  --nl-teal: 11 61 70;
+  --nl-on-teal: 240 248 248;
+  --nl-on-teal-muted: 183 209 212;
+  /* A gold button with dark text: 10:1, and it stands out on the dark page. */
+  --nl-cta: 217 188 90;
+  --nl-on-cta: 4 24 28;
+  --nl-bar: 59 165 166;
+  /* The logo mark is dark, so it sits on a light tile. */
+  --nl-tile: 250 250 247;
+  --nl-ok: 143 209 106;
+  --nl-ok-bg: 24 52 22;
+  --nl-warn: 245 162 93;
+  --nl-warn-bg: 62 38 14;
+  --nl-bad: 255 143 133;
+  --nl-bad-bg: 66 24 24;
+}
+
+/* Toasts render in <body>: give them the page's colours while /new is open. */
+html[data-nl-theme='dark'] [data-sonner-toast] {
+  background: rgb(var(--nl-surface));
+  color: rgb(var(--nl-text));
+  border-color: rgb(var(--nl-border));
+}
+
+/* ---- motion -------------------------------------------------------------------------------
+ * Everything below only runs when the visitor has not asked for less motion. Without it, or if an
+ * animation never starts, the final state is what shows: nothing is hidden by default.
+ */
+.nl-word {
+  display: inline-block;
+}
+
+@keyframes nl-rise {
+  from {
+    transform: translateY(0.4em);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nl-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nl-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nl-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nl-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nl-slot {
+  from {
+    transform: translateY(-82%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nl-word {
+    animation: nl-rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+  .nl-bar {
+    transform-origin: bottom;
+    animation: nl-grow 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+  .nl-arrive {
+    animation: nl-arrive 450ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Scroll reveal: [data-reveal='armed'] is set by script only for things still below the fold. */
+  [data-reveal] {
+    transition:
+      opacity 500ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-reveal='armed'] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  /* Solutions visuals: each acts out its job once when it scrolls into view. */
+  [data-sv] .sv-line {
+    transform-origin: left;
+    transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-sv='armed'] .sv-line {
+    transform: scaleX(0);
+  }
+  [data-sv] .sv-pop {
+    transition:
+      opacity 300ms ease-out,
+      transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-sv='armed'] .sv-pop {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  [data-sv] .sv-slot {
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-sv='armed'] .sv-slot {
+    transform: translateY(-82%);
+  }
+  [data-sv] .sv-fill {
+    transform-origin: left;
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-sv='armed'] .sv-fill {
+    transform: scaleX(0);
+  }
+  [data-sv] .sv-rise {
+    transition:
+      opacity 350ms ease-out,
+      transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-sv='armed'] .sv-rise {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  /* Buttons and rows: a small, quick response. */
+  .nl-press {
+    transition:
+      transform 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .nl-press:active {
+    transform: translateY(1px) scale(0.99);
+  }
+}
+
+/* The thread's stops: a ring that fills with gold once the line reaches it. */
+.nl-thread-node {
+  transition:
+    fill 200ms ease-out,
+    opacity 200ms ease-out;
+}
+.nl-thread-node[data-on='false'] {
+  opacity: 0.5;
+}
+.nl-thread-node[data-on='true'] {
+  fill: rgb(var(--nl-accent));
+}
+.nl-thread-tick {
+  transition: opacity 200ms ease-out;
+}
+.nl-thread-tick[data-on='false'] {
+  opacity: 0;
+}
+
+/* ---- sections ---------------------------------------------------------------------------- */
+
+/* How it works: a step is dim until the thread reaches it, then lit. With no script the lit state
+   is what shows. */
+.nl-step-num {
+  color: rgb(var(--nl-accent-text));
+  transition: color 250ms ease-out;
+}
+.nl-step[data-reached='false'] .nl-step-num {
+  color: rgb(var(--nl-border));
+}
+.nl-step-rule {
+  transform-origin: left;
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nl-step[data-reached='false'] .nl-step-rule {
+  transform: scaleX(0);
+}
+
+/* Features: the small icon answers the pointer. */
+.nl-feature-icon {
+  transition:
+    transform 150ms ease-out,
+    color 150ms ease-out;
+}
+.nl-feature:hover .nl-feature-icon,
+.nl-feature:focus-within .nl-feature-icon {
+  transform: translateY(-2px);
+  color: rgb(var(--nl-accent-text));
+}
+.nl-index-row:hover .nl-index-icon {
+  color: rgb(var(--nl-accent-text));
+}
+
+/* Pricing: the period switch slides with a transform; the price changes with a short rise. */
+.nl-switch-thumb {
+  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes nl-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nl-acc-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes nl-acc-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+.nl-acc-content {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nl-swap {
+    animation: nl-swap 250ms ease-out;
+  }
+  .nl-acc-content[data-state='open'] {
+    animation: nl-acc-down 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .nl-acc-content[data-state='closed'] {
+    animation: nl-acc-up 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+/* The shared form controls and the Contact dialog use light-only colours. Inside .nl-scope (the demo
+   form and the dialog, which renders in <body>) those colours map to the page theme. Nothing here
+   applies anywhere else. */
+html[data-nl-theme] .nl-scope {
+  color: rgb(var(--nl-text));
+}
+html[data-nl-theme] .nl-scope[class~='bg-white'],
+html[data-nl-theme] .nl-scope [class~='bg-white'] {
+  background-color: rgb(var(--nl-surface));
+}
+html[data-nl-theme] .nl-scope input,
+html[data-nl-theme] .nl-scope textarea {
+  background-color: rgb(var(--nl-surface));
+  color: rgb(var(--nl-text));
+  border-color: rgb(var(--nl-input));
+}
+html[data-nl-theme] .nl-scope input::placeholder,
+html[data-nl-theme] .nl-scope textarea::placeholder {
+  color: rgb(var(--nl-muted));
+}
+html[data-nl-theme] .nl-scope [class~='text-ink'],
+html[data-nl-theme] .nl-scope [class~='text-brand-900'],
+html[data-nl-theme] .nl-scope label {
+  color: rgb(var(--nl-text));
+}
+html[data-nl-theme] .nl-scope [class~='text-muted'] {
+  color: rgb(var(--nl-muted));
+}
+html[data-nl-theme] .nl-scope [class~='text-danger'] {
+  color: rgb(var(--nl-bad));
+}
+html[data-nl-theme] .nl-scope [class~='bg-danger-50'] {
+  background-color: rgb(var(--nl-bad-bg));
+}
+html[data-nl-theme] .nl-scope [class~='text-success'] {
+  color: rgb(var(--nl-ok));
+}
+html[data-nl-theme] .nl-scope[class~='border-brand-100'],
+html[data-nl-theme] .nl-scope [class~='border-brand-100'] {
+  border-color: rgb(var(--nl-border));
+}
+html[data-nl-theme] .nl-scope [class*='hover:bg-brand-50']:hover {
+  background-color: rgb(var(--nl-sunken));
+}
+html[data-nl-theme] .nl-scope [class~='bg-brand-50'] {
+  background-color: rgb(var(--nl-sunken));
+}

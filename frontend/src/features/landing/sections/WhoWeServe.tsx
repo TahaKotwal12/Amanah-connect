@@ -1,40 +1,7 @@
-import { Building2, GraduationCap, HandHeart, HeartHandshake, Landmark, Users } from 'lucide-react'
 import { Card } from '@/shared/components/ui/card'
 import { Reveal } from '../motion'
 import { SectionHeading } from '../SectionHeading'
-
-const AUDIENCES = [
-  {
-    icon: Landmark,
-    title: 'Mosques & Islamic Centers',
-    text: 'Manage memberships, donations, subscriptions, events, and community communications.',
-  },
-  {
-    icon: HandHeart,
-    title: 'Charitable Trusts',
-    text: 'Track donations, beneficiaries, projects, and financial reports.',
-  },
-  {
-    icon: Users,
-    title: 'Welfare Associations',
-    text: 'Simplify member management, collections, and community engagement.',
-  },
-  {
-    icon: Building2,
-    title: 'Residential Communities',
-    text: 'Manage residents, maintenance fees, notices, and community records.',
-  },
-  {
-    icon: GraduationCap,
-    title: 'Educational Institutions',
-    text: 'Manage student associations, memberships, fees, and events.',
-  },
-  {
-    icon: HeartHandshake,
-    title: 'Non-Profit Organizations',
-    text: 'Improve operational efficiency and maintain transparent financial management.',
-  },
-] as const
+import { AUDIENCES } from '../content'
 
 export default function WhoWeServe() {
   return (

@@ -1,15 +1,9 @@
-import { MailCheck, Receipt, ScrollText, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/shared/components/ui/button'
+import { HERO, PROOF_POINTS } from './content'
 import { DashboardMock } from './DashboardMock'
 import { CONTACT_ID, DEMO_ID } from './nav'
-
-const PROOF_POINTS = [
-  { icon: MailCheck, text: 'Members never need to log in' },
-  { icon: Receipt, text: 'Receipts by email' },
-  { icon: ScrollText, text: 'Complete audit trail' },
-  { icon: ShieldCheck, text: 'Your data stays yours' },
-] as const
+import { ABOUT } from './content'
 
 /**
  * Above the fold, so it renders in the first chunk with no animation (nothing here may delay the
@@ -33,16 +27,12 @@ export function Hero() {
               id="hero-title"
               className="font-heading text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-[3.25rem]"
             >
-              Simplifying Community Management with Trust and Transparency
+              {HERO.title}
             </h1>
-            <p className="max-w-xl text-lg text-brand-100">
-              Amanah Connect is a powerful cloud-based platform designed to help communities manage
-              members, subscriptions, donations, finances, events, and communication from a single
-              secure system.
-            </p>
+            <p className="max-w-xl text-lg text-brand-100">{HERO.intro}</p>
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="premium" size="lg">
-                <Link to={`/#${DEMO_ID}`}>Request a Demo</Link>
+                <Link to={`/#${DEMO_ID}`}>{HERO.primaryCta}</Link>
               </Button>
               <Button
                 asChild
@@ -50,7 +40,7 @@ export function Hero() {
                 size="lg"
                 className="border-white text-white hover:bg-white/10"
               >
-                <Link to={`/#${CONTACT_ID}`}>Get Started</Link>
+                <Link to={`/#${CONTACT_ID}`}>{HERO.secondaryCta}</Link>
               </Button>
             </div>
           </div>
@@ -100,12 +90,6 @@ export function Hero() {
     </>
   )
 }
-
-const ABOUT = [
-  'Whether you manage a mosque, charitable trust, welfare association, residential community, or non-profit organization, Amanah Connect provides the tools you need to operate efficiently while maintaining transparency and accountability.',
-  'We understand the challenges faced by communities in managing memberships, subscriptions, donations, finances, events, and communication. Our mission is to provide reliable and user-friendly technology that helps organizations operate more efficiently while building trust among their members.',
-  'With a strong focus on transparency, accountability, and ease of use, Amanah Connect enables communities to spend less time on administration and more time serving their members.',
-] as const
 
 /** The rest of the introduction, set in three columns under the first screen. */
 export function AboutIntro() {

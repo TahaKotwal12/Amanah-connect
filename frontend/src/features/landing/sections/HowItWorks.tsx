@@ -1,24 +1,6 @@
-import { ClipboardCheck, Rocket, UserPlus } from 'lucide-react'
 import { Reveal } from '../motion'
 import { SectionHeading } from '../SectionHeading'
-
-const STEPS = [
-  {
-    icon: ClipboardCheck,
-    title: 'We set up your community',
-    text: 'We create your community, agree a plan with you, and invite your first admin.',
-  },
-  {
-    icon: UserPlus,
-    title: 'Add or invite members',
-    text: 'Import a spreadsheet, add people one by one, or share an invite link or QR code.',
-  },
-  {
-    icon: Rocket,
-    title: 'Collect and report with confidence',
-    text: 'Send invoices, record payments, and get receipts and reports without extra tools.',
-  },
-] as const
+import { HOW_STEPS as STEPS } from '../content'
 
 export default function HowItWorks() {
   return (

@@ -40,7 +40,14 @@ const EMPTY = {
 const FIELDS = ['name', 'email', 'phone', 'message'] as const
 
 /** The "Contact Us" button and the form it opens. Messages arrive as leads, marked as enquiries. */
-export function ContactDialog() {
+export function ContactDialog({
+  triggerClassName,
+  contentClassName,
+}: {
+  /** Extra classes for the button and the dialog, used by the redesigned page to theme them. */
+  triggerClassName?: string
+  contentClassName?: string
+} = {}) {
   const [open, setOpen] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -60,11 +67,11 @@ export function ContactDialog() {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="premium" size="lg">
+        <Button variant="premium" size="lg" className={triggerClassName}>
           Contact Us
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className={contentClassName}>
         {sentTo ? (
           <div role="status" className="grid gap-3 py-4 text-center">
             <CheckCircle2 aria-hidden="true" className="mx-auto size-10 text-success" />

@@ -8,52 +8,12 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { cn } from '@/shared/utils/cn'
 import { fetchPublicPlans, type PublicPlan } from '../api'
 import { landingKeys } from '../queryKeys'
+import { featureLines, isEnterprise, limitLines } from '../pricingLines'
 import { Reveal } from '../motion'
 import { DEMO_ID } from '../nav'
 import { SectionHeading } from '../SectionHeading'
 
 export type Billing = 'monthly' | 'yearly'
-
-const FEATURE_LABELS: Record<string, string> = {
-  upi_qr: 'UPI QR payments',
-  receipts_email: 'Receipts by email',
-  csv_export: 'CSV export',
-  pdf_reports: 'PDF reports',
-  two_factor: 'Two-factor sign-in',
-  priority_support: 'Priority support',
-}
-
-function limitLines(limits: PublicPlan['limits']): string[] {
-  const lines: string[] = []
-  if ('max_members' in limits) {
-    const max = limits.max_members
-    lines.push(
-      max === null || max === undefined
-        ? 'Unlimited members'
-        : `Up to ${max.toLocaleString('en-IN')} members`,
-    )
-  }
-  const storage = limits.storage_mb
-  if (typeof storage === 'number') {
-    lines.push(
-      storage >= 1024
-        ? `${+(storage / 1024).toFixed(1)} GB of file storage`
-        : `${storage} MB of file storage`,
-    )
-  }
-  const emails = limits.emails_per_month
-  if (typeof emails === 'number') lines.push(`${emails.toLocaleString('en-IN')} emails a month`)
-  return lines
-}
-
-function featureLines(features: PublicPlan['features']): string[] {
-  return Object.entries(features)
-    .filter(([, included]) => included)
-    .map(([key]) => FEATURE_LABELS[key])
-    .filter((label): label is string => label !== undefined)
-}
-
-const isEnterprise = (plan: PublicPlan) => plan.code.toUpperCase() === 'ENTERPRISE'
 
 /** Also used by the super admin plan preview, so what is previewed is what the page shows. */
 export function PlanCard({

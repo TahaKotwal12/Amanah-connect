@@ -1,30 +1,6 @@
-import { Handshake, Scale, Shield, Star } from 'lucide-react'
 import { Reveal } from '../motion'
 import { SectionHeading } from '../SectionHeading'
-
-// The four values of the Amanah Connect logo, each tied to something the product actually does.
-const VALUES = [
-  {
-    icon: Shield,
-    name: 'Trust',
-    text: 'Every payment, change and message is recorded in a trail that cannot be edited.',
-  },
-  {
-    icon: Scale,
-    name: 'Integrity',
-    text: 'Amounts are exact to the paisa, and a mistake is corrected with a visible reversal, never quietly overwritten.',
-  },
-  {
-    icon: Handshake,
-    name: 'Collaboration',
-    text: 'Members stay informed by email, and admins can message our team from inside the app.',
-  },
-  {
-    icon: Star,
-    name: 'Excellence',
-    text: 'Clear screens and checks that catch mistakes, such as refusing a payment larger than the amount due.',
-  },
-] as const
+import { VALUES } from '../content'
 
 export default function Values() {
   return (

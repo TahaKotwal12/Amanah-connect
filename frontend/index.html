@@ -33,6 +33,29 @@
     />
     <meta name="twitter:image" content="__SITE_URL__/brand/og-image.png" data-needs-site-url />
     <!--JSON_LD-->
+    <!-- The redesigned home page (/new) picks light or dark before it paints. Does nothing on any other path. -->
+    <script>
+      ;(function () {
+        try {
+          if (location.pathname.replace(/\/+$/, '') !== '/new') return
+          var saved = null
+          try {
+            saved = localStorage.getItem('amanah-new-theme')
+          } catch (e) {}
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.setAttribute('data-nl-theme', dark ? 'dark' : 'light')
+          if (dark) {
+            // Paint the page colour at once, before the page's own stylesheet arrives. The page removes this on exit.
+            var boot = document.createElement('style')
+            boot.id = 'nl-boot'
+            boot.textContent = 'html{background:#04181C;color-scheme:dark}'
+            document.head.appendChild(boot)
+          }
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

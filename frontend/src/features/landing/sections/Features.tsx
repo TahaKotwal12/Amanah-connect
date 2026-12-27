@@ -1,61 +1,7 @@
-import {
-  ChartColumn,
-  HandCoins,
-  Mail,
-  Megaphone,
-  MessageSquareWarning,
-  QrCode,
-  ShieldCheck,
-  Users,
-} from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
 import { Reveal } from '../motion'
 import { SectionHeading } from '../SectionHeading'
-
-const FEATURES = [
-  {
-    icon: Users,
-    title: 'Member management',
-    text: 'One directory with groups, status and contact details. Import from a spreadsheet, add people one at a time, or share an invite link or QR code and approve who registers.',
-    wide: true,
-  },
-  {
-    icon: HandCoins,
-    title: 'Dues and donations',
-    text: 'Fee plans, invoices, partial payments and donations, with every correction shown as a reversal rather than a silent edit.',
-  },
-  {
-    icon: Mail,
-    title: 'Instant receipts by email',
-    text: 'A receipt is created when a payment is recorded and can be emailed to the member straight away.',
-  },
-  {
-    icon: QrCode,
-    title: 'UPI QR payments',
-    text: 'Each invoice has a payment page with a UPI QR code. Money goes straight to your own UPI account, and an admin confirms it.',
-  },
-  {
-    icon: ChartColumn,
-    title: 'Budget and financial reports',
-    text: 'Income and expense statements, category breakdowns, defaulters and receipt registers, as CSV and, on plans that include it, PDF.',
-    wide: true,
-  },
-  {
-    icon: MessageSquareWarning,
-    title: 'Complaint tracking',
-    text: 'Status, priority and a target date for every complaint, with comments members can see and notes they cannot.',
-  },
-  {
-    icon: Megaphone,
-    title: 'Announcements',
-    text: 'Write once and send to everyone, a group or selected members, now or on a schedule.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Audit trail and 2FA',
-    text: 'A log of who did what that nobody can edit, and two-factor sign-in for admins.',
-  },
-] as const
+import { FEATURES } from '../content'
 
 export default function Features() {
   return (

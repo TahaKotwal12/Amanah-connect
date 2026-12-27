@@ -30,6 +30,9 @@ export const appRoutes: RouteObject[] = [
         ],
       },
 
+      // ---- redesigned home page, while both versions exist: its own header, footer and theme ----
+      { path: 'new', lazy: lazyPage(() => import('@/features/landing/new/NewLandingPage')) },
+
       // ---- sign-in pages: split-screen layout ----
       {
         lazy: lazyPage(() => import('@/features/auth/AuthLayout')),
