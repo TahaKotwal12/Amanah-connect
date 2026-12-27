@@ -1,0 +1,23 @@
+Your dues statement
+
+Dear [[${p.memberName}]],
+
+Here is where your account with [[${p.communityName}]] stands as of [[${fmt.d(p.asOf)}]].
+
+Bills:             [[${p.billsTotal}]]
+Paid in full:      [[${p.billsPaid}]]
+Part paid:         [[${p.billsPartlyPaid}]]
+Not paid:          [[${p.billsUnpaid}]]
+Past the due date: [[${p.billsOverdue}]]
+Total billed:      [[${fmt.m(p.totalBilled, p.currency)}]]
+Total paid:        [[${fmt.m(p.totalPaid, p.currency)}]]
+Total outstanding: [[${fmt.m(p.totalOutstanding, p.currency)}]]
+[# th:if="${p.invoices != null and !p.invoices.isEmpty()}"]
+Bills still to pay:
+[# th:each="bill : ${p.invoices}"]  [[${bill.invoiceNo}]], due [[${fmt.d(bill.dueDate)}]]: [[${fmt.m(bill.balance, p.currency)}]]
+[/][# th:if="${p.moreBills != null and p.moreBills > 0}"]  And [[${p.moreBills}]] more. Ask the community admin for the full list.
+[/][/]
+If something here looks wrong, or you have already paid, please let the community admin know so they can update your account.
+
+--
+[(${footerText})]

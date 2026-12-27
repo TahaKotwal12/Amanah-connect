@@ -24,6 +24,7 @@ public class MailTemplates {
         add("member-bill", Audience.MEMBER, p -> "Invoice " + s(p, "invoiceNo") + " from " + s(p, "communityName"), true, "communityName", "memberName", "invoiceNo", "amount", "dueDate");
         add("payment-reminder", Audience.MEMBER, p -> "Reminder: invoice " + s(p, "invoiceNo") + " is due on " + MailFormat.date(s(p, "dueDate")), true, "communityName", "memberName", "invoiceNo", "balance", "dueDate");
         add("overdue-notice", Audience.MEMBER, p -> "Overdue: invoice " + s(p, "invoiceNo") + " from " + s(p, "communityName"), true, "communityName", "memberName", "invoiceNo", "balance", "dueDate");
+        add("member-dues-statement", Audience.MEMBER, p -> "Your dues statement from " + s(p, "communityName"), false, "communityName", "memberName", "totalPaid", "totalOutstanding");
         add("member-receipt", Audience.MEMBER, p -> "Receipt " + s(p, "receiptNo") + " from " + s(p, "communityName"), false, "communityName", "memberName", "receiptNo", "amount");
         add("member-announcement", Audience.MEMBER, p -> (Boolean.TRUE.equals(p.get("test")) ? "[TEST] " : "") + s(p, "title"), false, "communityName", "title", "bodyHtml");
         add("complaint-update", Audience.MEMBER, p -> "Update on your complaint: " + s(p, "subject"), false, "communityName", "memberName", "subject", "status");

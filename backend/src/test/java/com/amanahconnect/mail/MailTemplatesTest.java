@@ -71,7 +71,7 @@ class MailTemplatesTest {
         List<String> queued = List.of(
                 MemberEmails.WELCOME, "member-invite", PublicInviteService.REGISTRATION_RECEIVED, "member-registration-approved", "member-registration-rejected",
                 AuthEmails.TEMPLATE_PASSWORD_RESET, AuthEmails.TEMPLATE_INVITATION, "two-factor-changed", "data-export-ready",
-                BillingEmails.BILL, BillingEmails.RECEIPT, BillingEmails.PAYMENT_REMINDER, BillingEmails.OVERDUE_NOTICE,
+                BillingEmails.BILL, BillingEmails.RECEIPT, BillingEmails.DUES_STATEMENT, BillingEmails.PAYMENT_REMINDER, BillingEmails.OVERDUE_NOTICE,
                 AnnouncementDispatcher.MEMBER_TEMPLATE, AnnouncementDispatcher.ADMIN_TEMPLATE, "complaint-update", SupportEmails.TEMPLATE,
                 PlatformEmails.COMMUNITY_SUSPENDED, PlatformEmails.COMMUNITY_ACTIVATED, PlatformEmails.SUBSCRIPTION_EXPIRING, PlatformEmails.SUBSCRIPTION_EXPIRED,
                 PlatformEmails.LEAD_ACKNOWLEDGEMENT, PlatformEmails.LEAD_NOTIFICATION);

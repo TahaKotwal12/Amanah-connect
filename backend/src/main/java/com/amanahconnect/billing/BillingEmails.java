@@ -24,6 +24,7 @@ public class BillingEmails {
 
     public static final String BILL = "member-bill";
     public static final String RECEIPT = "member-receipt";
+    public static final String DUES_STATEMENT = "member-dues-statement";
     public static final String PAYMENT_REMINDER = "payment-reminder";
     public static final String OVERDUE_NOTICE = "overdue-notice";
 
@@ -92,6 +93,19 @@ public class BillingEmails {
             payload.put("payLink", payLink == null ? null : payLink.url());
             payload.put("contactEmail", community.getContactEmail());
             return queue(member.getEmail(), kind == com.amanahconnect.reminder.ReminderKind.OVERDUE ? OVERDUE_NOTICE : PAYMENT_REMINDER, payload);
+        }
+
+        /** A summary of everything a member has been billed and paid, sent on request. A deliberate action, so it needs an address but not consent. */
+        public Outcome duesStatement(Member member, Map<String, Object> figures) {
+            Outcome gate = gate(member, false);
+            if (gate != null) return gate;
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("communityName", community.getName());
+            payload.put("memberName", member.getFullName());
+            payload.put("currency", community.getCurrency());
+            payload.putAll(figures);
+            payload.put("contactEmail", community.getContactEmail());
+            return queue(member.getEmail(), DUES_STATEMENT, payload);
         }
 
         /** Receipt for a payment; automatic receipts also respect the community's receipt-email setting and plan feature. */

@@ -105,6 +105,15 @@ class FinanceIsolationIT extends AbstractFinanceIT {
     }
 
     @Test
+    void duesStatementEmailForBsMember() {
+        UUID b = memberB();
+        invoice(sessionB, b, "500.00", TODAY.plusDays(10));
+        long emails = count("select count(*) from email_outbox where community_id = ?", communityB.getId());
+        assertCrossTenantUpdate("POST", "/api/v1/community/members/" + b + "/dues-statement/email", null,
+                () -> assertThat(count("select count(*) from email_outbox where community_id = ?", communityB.getId())).isEqualTo(emails));
+    }
+
+    @Test
     void creatingAnInvoiceNeverTargetsBOrUsesBsMember() {
         UUID mine = memberA("Mine");
         Map<String, Object> body = new LinkedHashMap<>(Map.of("memberId", mine.toString(), "kind", "MAINTENANCE", "description", "x", "amount", "10.00", "dueDate", TODAY.plusDays(3).toString()));

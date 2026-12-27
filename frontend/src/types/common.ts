@@ -99,7 +99,7 @@ export type ReportKind =
   | 'MEMBER_DUES'
   | 'DEFAULTERS'
   | 'RECEIPTS_REGISTER'
-export type ReportFormat = 'CSV' | 'PDF'
+export type ReportFormat = 'CSV' | 'XLSX' | 'PDF'
 
 /** Direct-to-storage upload instructions returned by every "request an upload" endpoint. */
 export interface UploadInstructions {

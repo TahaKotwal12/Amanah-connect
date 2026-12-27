@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { formatDate, formatDateTime } from '@/lib/dates'
+import { downloadBlob } from '@/lib/download'
 import { formatMoney, sumMoney } from '@/lib/money'
 import { notify } from '@/lib/notify'
 import { paths } from '@/routes/paths'
 import { Button } from '@/shared/components/ui/button'
+import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { EmptyState } from '@/shared/components/ui/empty-state'
 import { ErrorState } from '@/shared/components/ui/error-state'
@@ -14,10 +16,12 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { StatusBadge } from '@/shared/components/ui/status-badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import type { UseQueryResult } from '@tanstack/react-query'
+import { downloadReport } from '../api/reports'
 import { MemberSheet } from '../components/MemberSheet'
 import {
   useActivateMember,
   useDeactivateMember,
+  useEmailDuesStatement,
   useMember,
   useMemberCommunications,
   useMemberComplaints,
@@ -108,6 +112,9 @@ export default function MemberDetailPage() {
   const groupLabel = settings.data?.memberGroupLabel ?? 'Group'
   const deactivate = useDeactivateMember()
   const activate = useActivateMember()
+  const emailStatement = useEmailDuesStatement()
+  const [emailing, setEmailing] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [editing, setEditing] = useState(false)
   const [deactivating, setDeactivating] = useState(false)
   const [activating, setActivating] = useState(false)
@@ -141,6 +148,19 @@ export default function MemberDetailPage() {
   }
   const data = member.data
   const active = data.status === 'ACTIVE'
+
+  async function exportStatement() {
+    setExporting(true)
+    try {
+      const file = await downloadReport({ kind: 'MEMBER_DUES', format: 'XLSX', memberId: id })
+      downloadBlob(file.filename, file.blob)
+      notify.success('The dues statement was downloaded')
+    } catch (error) {
+      notify.apiError(error)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <>
@@ -257,14 +277,54 @@ export default function MemberDetailPage() {
               >
                 {(page) => {
                   const live = page.items.filter((invoice) => invoice.status !== 'CANCELLED')
+                  const countOf = (...statuses: string[]) =>
+                    live.filter((invoice) => statuses.includes(invoice.status)).length
                   return (
                     <>
-                      <p className="mb-3 text-sm">
-                        Outstanding:{' '}
-                        <span className="font-semibold tabular-nums">
-                          {money(sumMoney(live.map((invoice) => invoice.balance)))}
-                        </span>
-                      </p>
+                      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+                        <dl className="grid gap-1 text-sm">
+                          <div className="flex gap-2">
+                            <dt>Total paid:</dt>
+                            <dd className="font-semibold tabular-nums">
+                              {money(sumMoney(live.map((invoice) => invoice.amountPaid)))}
+                            </dd>
+                          </div>
+                          <div className="flex gap-2">
+                            <dt>Total outstanding:</dt>
+                            <dd className="font-semibold tabular-nums">
+                              {money(sumMoney(live.map((invoice) => invoice.balance)))}
+                            </dd>
+                          </div>
+                          <div className="flex gap-2 text-muted">
+                            <dt>Bills:</dt>
+                            <dd>
+                              {countOf('PAID')} paid, {countOf('PARTIAL')} part paid,{' '}
+                              {countOf('ISSUED', 'OVERDUE')} not paid
+                            </dd>
+                          </div>
+                        </dl>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            variant="secondary"
+                            onClick={() => void exportStatement()}
+                            disabled={exporting}
+                          >
+                            {exporting ? 'Preparing...' : 'Export to Excel'}
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            onClick={() => setEmailing(true)}
+                            disabled={!write.allowed || !data.email}
+                            title={
+                              !data.email
+                                ? 'This member has no email address'
+                                : (write.reason ?? undefined)
+                            }
+                          >
+                            Email statement
+                          </Button>
+                        </div>
+                      </div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-start text-sm">
                           <caption className="sr-only">Invoices</caption>
@@ -275,6 +335,9 @@ export default function MemberDetailPage() {
                               </th>
                               <th scope="col" className="py-2 pe-4 font-medium">
                                 For
+                              </th>
+                              <th scope="col" className="py-2 pe-4 font-medium">
+                                Invoice generated
                               </th>
                               <th scope="col" className="py-2 pe-4 font-medium">
                                 Due
@@ -298,6 +361,9 @@ export default function MemberDetailPage() {
                               <tr key={invoice.id} className="border-b border-brand-50">
                                 <td className="py-2 pe-4">{invoice.invoiceNo}</td>
                                 <td className="py-2 pe-4">{invoice.description}</td>
+                                <td className="py-2 pe-4">
+                                  {invoice.issuedOn ? formatDate(invoice.issuedOn) : 'Not issued'}
+                                </td>
                                 <td className="py-2 pe-4">{formatDate(invoice.dueDate)}</td>
                                 <td className="py-2 pe-4 text-end tabular-nums">
                                   {money(invoice.amount)}
@@ -495,6 +561,22 @@ export default function MemberDetailPage() {
         </TabsContent>
       </Tabs>
 
+      <ConfirmDialog
+        open={emailing}
+        onOpenChange={setEmailing}
+        title={`Email the dues statement to ${data.fullName}?`}
+        description={`They get an email with how many bills are paid, part paid and not paid, and the total paid and total outstanding, sent to ${data.email ?? 'their address'}.`}
+        confirmLabel="Send the statement"
+        onConfirm={async () => {
+          try {
+            await emailStatement.mutateAsync(id)
+            notify.success(`The dues statement was sent to ${data.fullName}`)
+          } catch (error) {
+            notify.apiError(error)
+            throw error
+          }
+        }}
+      />
       <MemberSheet open={editing} onOpenChange={setEditing} member={data} />
       <ReasonDialog
         open={deactivating}

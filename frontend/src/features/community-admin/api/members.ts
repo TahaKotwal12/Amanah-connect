@@ -64,6 +64,11 @@ export async function exportMembers(
   return data
 }
 
+/** Emails the member how many bills are paid and due, with the totals. 409 MEMBER_NOT_EMAILABLE without an address. */
+export async function emailDuesStatement(memberId: Uuid): Promise<void> {
+  await api.post(`/community/members/${memberId}/dues-statement/email`)
+}
+
 // ---- what a member's page shows ---------------------------------------------------------------
 
 export async function fetchMemberInvoices(memberId: Uuid): Promise<PageResponse<InvoiceView>> {

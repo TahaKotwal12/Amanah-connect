@@ -44,7 +44,7 @@ public class ReportService {
     /** A guard against exports nobody can open; narrow the dates instead. */
     static final int MAX_ROWS = 20_000;
 
-    public enum Format { CSV, PDF }
+    public enum Format { CSV, XLSX, PDF }
 
     public record Output(byte[] bytes, String contentType, String filename, int rows) {}
 
@@ -112,7 +112,11 @@ public class ReportService {
         if (data.rows().size() > MAX_ROWS) {
             throw new ApiException(ErrorCode.PAYLOAD_TOO_LARGE, "This report has more than " + MAX_ROWS + " rows. Narrow the date range.");
         }
-        byte[] bytes = format == Format.PDF ? writers.pdf(data, community.getName()) : writers.csv(data);
+        byte[] bytes = switch (format) {
+            case PDF -> writers.pdf(data, community.getName());
+            case XLSX -> writers.xlsx(data, community.getName());
+            case CSV -> writers.csv(data);
+        };
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("report", kind.slug);
         after.put("format", format.name());
@@ -120,8 +124,17 @@ public class ReportService {
         after.put("from", from == null ? null : from.toString());
         after.put("to", to == null ? null : to.toString());
         audit.record("REPORT_EXPORTED", "Report", null, null, after);
-        String name = kind.slug + "-" + today + (format == Format.PDF ? ".pdf" : ".csv");
-        return new Output(bytes, format == Format.PDF ? "application/pdf" : "text/csv;charset=UTF-8", name, data.rows().size());
+        String extension = switch (format) {
+            case PDF -> ".pdf";
+            case XLSX -> ".xlsx";
+            case CSV -> ".csv";
+        };
+        String contentType = switch (format) {
+            case PDF -> "application/pdf";
+            case XLSX -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            case CSV -> "text/csv;charset=UTF-8";
+        };
+        return new Output(bytes, contentType, kind.slug + "-" + today + extension, data.rows().size());
     }
 
     // ---- ledger reports ---------------------------------------------------------------------------------------------------
@@ -206,7 +219,7 @@ public class ReportService {
                     sums[1] = sums[1].add(paid);
                 });
         return new ReportData("member-dues", "Member dues statement", List.of("Member: " + member.getFullName() + " (" + member.getMemberNo() + ")", "As of " + LocalDate.now(clock.withZone(IST))),
-                List.of(Column.text("Invoice"), Column.text("For"), Column.text("Period"), Column.text("Issued"), Column.text("Due"), Column.amount("Amount"), Column.amount("Paid"), Column.amount("Balance"), Column.text("Status")),
+                List.of(Column.text("Invoice"), Column.text("For"), Column.text("Period"), Column.text("Invoice generated"), Column.text("Due"), Column.amount("Amount"), Column.amount("Paid"), Column.amount("Balance"), Column.text("Status")),
                 rows, Row.bold("Total", "", "", null, null, sums[0], sums[1], sums[0].subtract(sums[1]), ""), community.getCurrency());
     }
 

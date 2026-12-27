@@ -90,7 +90,7 @@ export function ReportsTab() {
   const csvIncluded = features.csv_export === true
   const pdfIncluded = features.pdf_reports === true && !pdfRefused
   const loadedPlan = plan.data !== undefined
-  const formatAllowed = format === 'PDF' ? pdfIncluded : csvIncluded
+  const formatAllowed = format === 'PDF' ? pdfIncluded : csvIncluded // CSV and Excel share csv_export
   const busy = progress !== null
 
   const range: IsoRange =
@@ -165,11 +165,16 @@ export function ReportsTab() {
           value={format}
           onValueChange={(value) => setFormat(value as ReportFormat)}
           aria-label="Format"
-          className="grid-cols-2"
+          className="grid-cols-1 sm:grid-cols-3"
         >
           <RadioGroupItem
             value="CSV"
             label="CSV, for a spreadsheet"
+            disabled={loadedPlan && !csvIncluded}
+          />
+          <RadioGroupItem
+            value="XLSX"
+            label="Excel, to open in Excel"
             disabled={loadedPlan && !csvIncluded}
           />
           <RadioGroupItem
@@ -192,12 +197,12 @@ export function ReportsTab() {
                 ? `Reports are not part of the ${plan.data?.planName} plan.`
                 : !pdfIncluded
                   ? `PDF reports are not part of the ${plan.data?.planName} plan.`
-                  : `CSV export is not part of the ${plan.data?.planName} plan.`}
+                  : `CSV and Excel export are not part of the ${plan.data?.planName} plan.`}
             </strong>{' '}
             <Link to={paths.admin.support} className="font-medium text-brand-700 underline">
               Ask about upgrading
             </Link>{' '}
-            to use {!pdfIncluded ? 'PDF' : 'CSV'}.
+            to use {!pdfIncluded ? 'PDF' : 'CSV or Excel'}.
           </p>
         </div>
       ) : null}

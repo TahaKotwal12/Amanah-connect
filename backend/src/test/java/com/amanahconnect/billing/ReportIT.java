@@ -54,6 +54,29 @@ class ReportIT extends AbstractFinanceIT {
     }
 
     @Test
+    void theMemberStatementDownloadsAsAnExcelWorkbookWithTypedCells() throws Exception {
+        growth();
+        UUID m = paidAndOverdue();
+        ApiClient.BinaryResponse xlsx = get("/member-dues?format=xlsx&memberId=" + m);
+        assertThat(xlsx.status()).isEqualTo(200);
+        assertThat(xlsx.headers().firstValue("Content-Type").orElse("")).contains("spreadsheetml.sheet");
+        assertThat(xlsx.headers().firstValue("Content-Disposition").orElse("")).contains(".xlsx");
+        String sheet = null;
+        String styles = null;
+        try (var zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(xlsx.body()))) {
+            for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                if (entry.getName().equals("xl/worksheets/sheet1.xml")) sheet = new String(zip.readAllBytes(), StandardCharsets.UTF_8);
+                if (entry.getName().equals("xl/styles.xml")) styles = new String(zip.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        }
+        assertThat(styles).isNotNull();
+        assertThat(sheet).contains("Invoice generated").contains("Report Member").contains("Balance");
+        assertThat(sheet).as("amounts are numbers, not text").contains("<v>1000.00</v>").contains("<v>400.00</v>").contains("<v>600.00</v>");
+        assertThat(sheet).as("the total row sums the balance").contains("<v>850.00</v>");
+        assertThat(get("/member-dues?format=docx&memberId=" + m).status()).isEqualTo(400);
+    }
+
+    @Test
     void collectionAndDefaultersReflectTheData() {
         paidAndOverdue();
         assertThat(csv("/collection")).contains("1250.00").contains("400.00").contains("850.00");
@@ -85,7 +108,7 @@ class ReportIT extends AbstractFinanceIT {
     @Test
     void unknownReportAndBadFormatAreRejected() {
         assertThat(get("/nope").status()).isEqualTo(404);
-        assertThat(get("/collection?format=xlsx").status()).isEqualTo(400);
+        assertThat(get("/collection?format=docx").status()).isEqualTo(400);
         assertThat(get("/collection?from=2026-05-02&to=2026-05-01").status()).isEqualTo(400);
     }
 

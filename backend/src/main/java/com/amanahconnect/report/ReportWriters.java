@@ -49,6 +49,11 @@ public class ReportWriters {
         return row.cells().stream().map(c -> c == null ? "" : c).toArray(); // BigDecimal, Long and LocalDate stay typed: CsvWriter leaves them unguarded
     }
 
+    /** A real Excel workbook (.xlsx): numbers and dates are typed, so the columns can be summed and sorted. */
+    public byte[] xlsx(ReportData report, String communityName) {
+        return XlsxWriter.write(report, communityName);
+    }
+
     public byte[] pdf(ReportData report, String communityName) {
         boolean wide = report.columns().size() > 6;
         try {

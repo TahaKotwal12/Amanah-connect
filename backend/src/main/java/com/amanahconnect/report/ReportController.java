@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/community/reports")
-@Tag(name = "Community · Reports", description = "Finance reports as CSV or PDF (COMMUNITY_ADMIN). CSV needs the csv_export plan feature, PDF the pdf_reports feature.")
+@Tag(name = "Community · Reports", description = "Finance reports as CSV, Excel or PDF (COMMUNITY_ADMIN). CSV needs the csv_export plan feature, PDF the pdf_reports feature.")
 public class ReportController {
 
     private final ReportService service;
@@ -34,7 +34,7 @@ public class ReportController {
     @Operation(
             summary = "Download a report",
             description = "report is one of: income-expense, category-breakdown, collection, member-dues (needs memberId), defaulters (optional asOf), receipts-register. "
-                    + "format is csv (default) or pdf. from and to limit the period where it applies. Every export is audited.")
+                    + "format is csv (default), xlsx (Excel) or pdf. csv and xlsx need the csv_export plan feature. from and to limit the period where it applies. Every export is audited.")
     public ResponseEntity<byte[]> report(
             @CurrentCommunity UUID communityId,
             @PathVariable String report,
@@ -45,8 +45,9 @@ public class ReportController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate asOf) {
         Format parsed = switch (format.toLowerCase()) {
             case "csv" -> Format.CSV;
+            case "xlsx" -> Format.XLSX;
             case "pdf" -> Format.PDF;
-            default -> throw new com.amanahconnect.common.error.ApiException(com.amanahconnect.common.error.ErrorCode.VALIDATION_FAILED, "One or more fields are invalid.", java.util.List.of("format: must be csv or pdf"));
+            default -> throw new com.amanahconnect.common.error.ApiException(com.amanahconnect.common.error.ErrorCode.VALIDATION_FAILED, "One or more fields are invalid.", java.util.List.of("format: must be csv, xlsx or pdf"));
         };
         ReportService.Output output = service.export(communityId, Kind.of(report), parsed, from, to, memberId, asOf);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.parseMediaType(output.contentType()))

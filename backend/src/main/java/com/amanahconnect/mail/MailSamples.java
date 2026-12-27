@@ -39,6 +39,22 @@ public final class MailSamples {
                 p.put("dueDate", "2026-05-10");
                 p.put("payLink", "https://app.amanahconnect.example/pay/Zy9XwVuTsRqPoNmLkJiHgFeDcBa0987654321_-xYz");
             }
+            case "member-dues-statement" -> {
+                p.put("currency", "INR");
+                p.put("asOf", "2026-12-27");
+                p.put("billsTotal", 4);
+                p.put("billsPaid", 2);
+                p.put("billsPartlyPaid", 1);
+                p.put("billsUnpaid", 1);
+                p.put("billsOverdue", 1);
+                p.put("totalBilled", "6000.00");
+                p.put("totalPaid", "3500.00");
+                p.put("totalOutstanding", "2500.00");
+                p.put("invoices", java.util.List.of(
+                        java.util.Map.of("invoiceNo", "INV-2026-27/000123", "dueDate", "2026-12-10", "balance", "500.00"),
+                        java.util.Map.of("invoiceNo", "INV-2026-27/000145", "dueDate", "2027-01-10", "balance", "2000.00")));
+                p.put("moreBills", 0);
+            }
             case "overdue-notice" -> {
                 p.put("invoiceNo", "INV-2026-27/000123");
                 p.put("currency", "INR");

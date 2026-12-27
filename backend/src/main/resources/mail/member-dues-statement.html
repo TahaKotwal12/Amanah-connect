@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" th:replace="~{mail/layout.html :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+<h1 th:replace="~{mail/fragments.html :: heading('Your dues statement')}"></h1>
+<p th:replace="~{mail/fragments.html :: para(|Dear ${p.memberName},|)}"></p>
+<p th:replace="~{mail/fragments.html :: para(|Here is where your account with ${p.communityName} stands as of ${fmt.d(p.asOf)}.|)}"></p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;border:1px solid #E3DED0;border-radius:6px;">
+<tr th:replace="~{mail/fragments.html :: row('Bills', ${p.billsTotal})}"></tr>
+<tr th:replace="~{mail/fragments.html :: row('Paid in full', ${p.billsPaid})}"></tr>
+<tr th:replace="~{mail/fragments.html :: row('Part paid', ${p.billsPartlyPaid})}"></tr>
+<tr th:replace="~{mail/fragments.html :: row('Not paid', ${p.billsUnpaid})}"></tr>
+<tr th:replace="~{mail/fragments.html :: row('Past the due date', ${p.billsOverdue})}"></tr>
+<tr th:replace="~{mail/fragments.html :: row('Total billed', ${fmt.m(p.totalBilled, p.currency)})}"></tr>
+<tr th:replace="~{mail/fragments.html :: row('Total paid', ${fmt.m(p.totalPaid, p.currency)})}"></tr>
+<tr th:replace="~{mail/fragments.html :: row('Total outstanding', ${fmt.m(p.totalOutstanding, p.currency)})}"></tr>
+</table>
+<th:block th:if="${p.invoices != null and !p.invoices.isEmpty()}">
+<p th:replace="~{mail/fragments.html :: para('Bills still to pay:')}"></p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;border:1px solid #E3DED0;border-radius:6px;">
+<th:block th:each="bill : ${p.invoices}">
+<tr th:replace="~{mail/fragments.html :: row(${bill.invoiceNo + ' (due ' + fmt.d(bill.dueDate) + ')'}, ${fmt.m(bill.balance, p.currency)})}"></tr>
+</th:block>
+</table>
+<th:block th:if="${p.moreBills != null and p.moreBills > 0}">
+<p th:replace="~{mail/fragments.html :: muted(|And ${p.moreBills} more. Ask the community admin for the full list.|)}"></p>
+</th:block>
+</th:block>
+<p th:replace="~{mail/fragments.html :: muted('If something here looks wrong, or you have already paid, please let the community admin know so they can update your account.')}"></p>
+</th:block>
+</body>
+</html>

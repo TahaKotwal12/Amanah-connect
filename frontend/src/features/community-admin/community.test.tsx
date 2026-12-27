@@ -953,9 +953,12 @@ describe('Member detail', () => {
     await user.click(screen.getByRole('tab', { name: 'Dues statement' }))
     expect(router.state.location.search).toBe('?tab=dues')
     // The cancelled invoice is not part of what is owed.
-    const owed = (await screen.findByText('Outstanding:')).parentElement
+    const owed = (await screen.findByText('Total outstanding:')).parentElement
     expect(owed).toHaveTextContent('₹2,000.00')
     expect(owed).not.toHaveTextContent('₹2,999.00')
+    expect((await screen.findByText('Total paid:')).parentElement).toHaveTextContent('₹1,500.00')
+    expect(screen.getByRole('columnheader', { name: 'Invoice generated' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export to Excel' })).toBeEnabled()
     expect(screen.getByRole('row', { name: /INV-0002/ })).toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: 'Payments' }))
@@ -968,6 +971,30 @@ describe('Member detail', () => {
     expect(await screen.findByText('Payment reminder')).toBeInTheDocument()
     expect(screen.getByText('Welcome email')).toBeInTheDocument()
     expect(screen.getByText(/Sent .*2026/)).toBeInTheDocument()
+  })
+
+  it('emails the member their dues statement after a confirmation', async () => {
+    const calls: string[] = []
+    api({
+      ...detail(),
+      'POST /community/members/m-1/dues-statement/email': () => {
+        calls.push('email')
+        return { status: 202 }
+      },
+    })
+    const user = userEvent.setup()
+    render('/admin/members/m-1?tab=dues')
+
+    await user.click(await screen.findByRole('button', { name: 'Email statement' }))
+    expect(calls).toEqual([])
+    await user.click(await screen.findByRole('button', { name: 'Send the statement' }))
+    await waitFor(() => expect(calls).toEqual(['email']))
+  })
+
+  it('cannot email a statement to a member without an address', async () => {
+    api({ ...detail(), 'GET /community/members/m-1': ok(member({ email: null })) })
+    render('/admin/members/m-1?tab=dues')
+    expect(await screen.findByRole('button', { name: 'Email statement' })).toBeDisabled()
   })
 
   it('has an empty state in each tab', async () => {

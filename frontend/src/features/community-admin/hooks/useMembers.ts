@@ -11,6 +11,7 @@ import {
   confirmMemberImport,
   createMember,
   deactivateMember,
+  emailDuesStatement,
   fetchMember,
   fetchMemberCommunications,
   fetchMemberComplaints,
@@ -96,6 +97,10 @@ export function useUpdateMember() {
     mutationFn: ({ id, body }: { id: Uuid; body: UpdateMemberRequest }) => updateMember(id, body),
     onSuccess: () => refresh(client),
   })
+}
+
+export function useEmailDuesStatement() {
+  return useMutation({ mutationFn: (id: Uuid) => emailDuesStatement(id) })
 }
 
 /** Activate and deactivate are not optimistic: the server refuses some of them (unpaid dues, limits). */
