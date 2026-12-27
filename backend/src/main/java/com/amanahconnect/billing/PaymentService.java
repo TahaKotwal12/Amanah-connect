@@ -117,7 +117,7 @@ public class PaymentService {
         if (!InvoiceStatusRules.acceptsPayments(invoice.getStatus())) {
             throw new ApiException(ErrorCode.INVOICE_NOT_PAYABLE, "This invoice is " + invoice.getStatus().name().toLowerCase() + " and takes no payments.");
         }
-        BigDecimal paidBefore = payments.sumAmountByCommunityIdAndInvoiceId(communityId, invoiceId);
+        BigDecimal paidBefore = payments.sumAmountByCommunityIdAndInvoiceId(communityId, invoiceId).add(invoice.getOpeningPaid());
         Money balance = Money.of(invoice.getAmount()).minus(Money.of(paidBefore));
         if (amount.compareTo(balance) > 0) {
             throw new ApiException(ErrorCode.OVERPAYMENT,
@@ -214,7 +214,7 @@ public class PaymentService {
         InvoiceView invoiceView = null;
         if (invoice != null) {
             em.flush();
-            BigDecimal paid = payments.sumAmountByCommunityIdAndInvoiceId(communityId, invoice.getId());
+            BigDecimal paid = payments.sumAmountByCommunityIdAndInvoiceId(communityId, invoice.getId()).add(invoice.getOpeningPaid());
             invoice.setAmountPaid(paid);
             invoice.setStatus(InvoiceStatusRules.derive(invoice.getAmount(), paid, invoice.getDueDate(), today));
             invoices.save(invoice);

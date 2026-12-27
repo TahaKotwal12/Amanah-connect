@@ -195,7 +195,7 @@ public class InvoiceService {
         if (invoice.getStatus() == InvoiceStatus.CANCELLED) {
             throw new ApiException(ErrorCode.INVALID_STATE_TRANSITION, "This invoice is already cancelled.");
         }
-        BigDecimal paid = payments.sumAmountByCommunityIdAndInvoiceId(communityId, id);
+        BigDecimal paid = payments.sumAmountByCommunityIdAndInvoiceId(communityId, id).add(invoice.getOpeningPaid());
         if (paid.signum() != 0) {
             throw new ApiException(ErrorCode.INVOICE_NOT_PAYABLE,
                     "%s has been paid on. Reverse its payments first, then cancel it.".formatted(invoice.getInvoiceNo() == null ? "This invoice" : invoice.getInvoiceNo()));

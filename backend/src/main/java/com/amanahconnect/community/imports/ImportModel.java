@@ -12,7 +12,7 @@ public final class ImportModel {
 
     public record BalanceRow(int row, UUID categoryId, String type, String categoryName, String amount, String asOf, String title) {}
 
-    public record InvoiceRow(int row, String memberNo, String invoiceNo, String kind, String period, String amount, String dueDate, String status) {}
+    public record InvoiceRow(int row, String memberNo, String invoiceNo, String kind, String period, String amount, String amountPaid, String dueDate, String status) {}
 
     public record StoredRows(List<MemberRow> members, List<BalanceRow> openingBalances, List<InvoiceRow> openInvoices) {
         public static StoredRows empty() {

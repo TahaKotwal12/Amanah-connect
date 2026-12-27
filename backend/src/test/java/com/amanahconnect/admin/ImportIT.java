@@ -362,6 +362,42 @@ class ImportIT extends AbstractAdminIT {
                 .contains("looks like a number this system issues itself").contains("kind must be").contains("due_date is required").contains("amount must be greater than zero");
     }
 
+    // ---- what each member already paid -----------------------------------------------------------------------
+
+    @Test
+    void invoicesCanCarryWhatWasAlreadyPaidAndKeepTheRightStatus() {
+        UUID community = newCommunity();
+        String header = "member_no,invoice_no,kind,period,amount,amount_paid,due_date\n";
+        String invoices = header
+                + "M1,OLD-1,,2024-25,1000.00,1000.00," + TODAY.minusDays(30) + "\n"
+                + "M1,OLD-2,,2025-26,1000.00,400.00," + TODAY.minusDays(5) + "\n"
+                + "M1,OLD-3,,2026-27,1000.00,," + TODAY.plusDays(5) + "\n"
+                + "M1,OLD-4,,,1000.00,1500.00," + TODAY.plusDays(5) + "\n"
+                + "M1,OLD-5,,,1000.00,-1," + TODAY.plusDays(5) + "\n"
+                + "M1,OLD-6,,,1000.00,abc," + TODAY.plusDays(5) + "\n";
+        UUID batch = UUID.randomUUID();
+        ApiClient.Response dry = upload(community, batch, files(MEMBERS_HEADER + "M1,Asha,,,,,,\n", null, invoices));
+        assertThat(dry.status()).as(dry.body()).isEqualTo(201);
+        String invalid = dry.json().get("openInvoices").get("invalid").toString();
+        assertThat(invalid).contains("amount_paid cannot be more than the invoice amount").contains("amount_paid cannot be negative").contains("amount_paid is not a valid amount");
+
+        ApiClient.Response response = confirm(community, batch, Map.of("skipInvalidRows", true));
+        assertThat(response.status()).as(response.body()).isEqualTo(200);
+        JsonNode result = response.json().get("result");
+        assertThat(result.get("billedInvoiceTotal").asString()).isEqualTo("3000.00");
+        assertThat(result.get("paidInvoiceTotal").asString()).isEqualTo("1400.00");
+        assertThat(result.get("outstandingInvoiceTotal").asString()).isEqualTo("1600.00");
+
+        assertThat(row(community, "OLD-1")).containsEntry("status", "PAID").containsEntry("amount_paid", new java.math.BigDecimal("1000.00"));
+        assertThat(row(community, "OLD-2")).containsEntry("status", "PARTIAL").containsEntry("amount_paid", new java.math.BigDecimal("400.00")).containsEntry("opening_paid", new java.math.BigDecimal("400.00"));
+        assertThat(row(community, "OLD-3")).containsEntry("status", "ISSUED").containsEntry("amount_paid", new java.math.BigDecimal("0.00"));
+        assertThat(count("payment_records", community)).as("history is not turned into payments").isZero();
+    }
+
+    private Map<String, Object> row(UUID community, String invoiceNo) {
+        return jdbc.queryForMap("select status, amount_paid, opening_paid from invoices where community_id = ? and invoice_no = ?", community, invoiceNo);
+    }
+
     // ---- plan limits -----------------------------------------------------------------------------------------
 
     @Test

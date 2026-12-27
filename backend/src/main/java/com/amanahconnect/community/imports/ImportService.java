@@ -57,7 +57,7 @@ import tools.jackson.databind.json.JsonMapper;
  * advisory lock per batch serialises concurrent calls with the same id.
  *
  * <p>All writes are plain INSERTs scoped to the community id (a super admin has no tenant context). Imported open
- * invoices carry only what is still owed ({@code amount}, {@code amount_paid = 0}) with the old system's number,
+ * invoices carry the amount billed and, optionally, what was already paid ({@code amount_paid}, kept as {@code opening_paid} too) with the old system's number,
  * and take no number from the gap-free counters.
  */
 @Service
@@ -235,11 +235,15 @@ public class ImportService {
         applyBalances(communityId, rows.openingBalances(), actor);
         applyInvoices(communityId, rows.openInvoices());
 
-        BigDecimal outstanding = rows.openInvoices().stream().map(i -> new BigDecimal(i.amount())).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal billed = rows.openInvoices().stream().map(i -> new BigDecimal(i.amount())).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal paidAlready = rows.openInvoices().stream().map(i -> new BigDecimal(i.amountPaid())).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal outstanding = billed.subtract(paidAlready);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("membersCreated", rows.members().size());
         result.put("openingBalancesCreated", rows.openingBalances().size());
         result.put("openInvoicesCreated", rows.openInvoices().size());
+        result.put("billedInvoiceTotal", Money.of(billed).toString());
+        result.put("paidInvoiceTotal", Money.of(paidAlready).toString());
         result.put("outstandingInvoiceTotal", Money.of(outstanding).toString());
         result.put("skippedInvalidRows", invalid);
 
@@ -339,9 +343,9 @@ public class ImportService {
     private void applyInvoices(UUID communityId, List<InvoiceRow> rows) {
         if (rows.isEmpty()) return;
         int[] counts = jdbc.batchUpdate(
-                "INSERT INTO invoices (id, community_id, member_id, invoice_no, kind, period, amount, amount_paid, due_date, status)"
+                "INSERT INTO invoices (id, community_id, member_id, invoice_no, kind, period, amount, amount_paid, opening_paid, due_date, status)"
                         + " SELECT gen_random_uuid(), m.community_id, m.id, CAST(:invoiceNo AS varchar), CAST(:kind AS varchar), CAST(:period AS varchar),"
-                        + " CAST(:amount AS numeric), 0, CAST(:due AS date), CAST(:status AS varchar)"
+                        + " CAST(:amount AS numeric), CAST(:paid AS numeric), CAST(:paid AS numeric), CAST(:due AS date), CAST(:status AS varchar)"
                         + " FROM members m WHERE m.community_id = CAST(:c AS uuid) AND m.member_no = :memberNo AND m.deleted_at IS NULL",
                 rows.stream().map(i -> {
                     Map<String, Object> p = new HashMap<>();
@@ -351,6 +355,7 @@ public class ImportService {
                     p.put("kind", i.kind());
                     p.put("period", i.period());
                     p.put("amount", i.amount());
+                    p.put("paid", i.amountPaid());
                     p.put("due", i.dueDate());
                     p.put("status", i.status());
                     return (SqlParameterSource) new MapSqlParameterSource(p);

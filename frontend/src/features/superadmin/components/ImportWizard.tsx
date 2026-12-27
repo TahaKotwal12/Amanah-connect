@@ -36,7 +36,7 @@ const FILE_KINDS = [
   {
     key: 'openInvoices',
     label: 'Open invoices',
-    hint: 'Columns: member_no, invoice_no, kind, period, amount, due_date',
+    hint: 'Columns: member_no, invoice_no, kind, period, amount (billed), amount_paid (already paid, optional), due_date',
   },
 ] as const
 type FileKey = (typeof FILE_KINDS)[number]['key']

@@ -96,6 +96,24 @@ class PaymentIT extends AbstractFinanceIT {
     }
 
     @Test
+    void whatWasPaidBeforeTheImportCountsWhenPayingAndWhenReversing() {
+        UUID invoiceId = invoiceFor(memberA("Imported"), "1000.00");
+        jdbc.update("update invoices set opening_paid = 400, amount_paid = 400, status = 'PARTIAL' where id = ?", invoiceId);
+
+        assertThat(asA("POST", INVOICES + "/" + invoiceId + "/payments", payment("700.00")).status()).as("only 600.00 is left").isEqualTo(422);
+        JsonNode paid = payOk(sessionA, invoiceId, "600.00");
+        assertThat(paid.get("invoice").get("status").asString()).isEqualTo("PAID");
+        assertThat(paid.get("invoice").get("amountPaid").asString()).isEqualTo("1000.00");
+
+        UUID paymentId = UUID.fromString(paid.get("payment").get("id").asString());
+        ApiClient.Response reversed = asA("POST", PAYMENTS + "/" + paymentId + "/reverse", Map.of("reason", "Cheque bounced"));
+        assertThat(reversed.status()).as(reversed.body()).isEqualTo(201);
+        assertThat(reversed.json().get("invoice").get("amountPaid").asString()).as("the 400.00 paid earlier stays").isEqualTo("400.00");
+        assertThat(reversed.json().get("invoice").get("status").asString()).isEqualTo("PARTIAL");
+        assertThat(asA("POST", INVOICES + "/" + invoiceId + "/cancel", Map.of("reason", "Mistake")).status()).as("it was paid on before the import").isEqualTo(409);
+    }
+
+    @Test
     void theDefaultsAndThePaymentDetailsAreRecorded() {
         UUID invoiceId = invoiceFor(memberA("Asha"), "100.00");
         Map<String, Object> body = payment("40.00");

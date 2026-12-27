@@ -6,6 +6,7 @@ import com.amanahconnect.community.imports.ImportModel.InvoiceRow;
 import com.amanahconnect.community.imports.ImportModel.MemberRow;
 import com.amanahconnect.community.imports.ImportReport.FileReport;
 import com.amanahconnect.community.imports.ImportReport.RowResult;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -33,7 +34,7 @@ public class ImportValidator {
 
     static final Set<String> MEMBER_COLUMNS = Set.of("member_no", "full_name", "email", "phone", "group", "status", "joined_on", "consent_email");
     static final Set<String> BALANCE_COLUMNS = Set.of("category", "type", "amount", "as_of", "description");
-    static final Set<String> INVOICE_COLUMNS = Set.of("member_no", "invoice_no", "kind", "period", "amount", "due_date");
+    static final Set<String> INVOICE_COLUMNS = Set.of("member_no", "invoice_no", "kind", "period", "amount", "amount_paid", "due_date");
 
     private static final Pattern KEY = Pattern.compile("^[\\w./\\-]+$");
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
@@ -253,14 +254,15 @@ public class ImportValidator {
             String period = row.get("period");
             if (period.length() > 30) errors.add("period is longer than 30 characters");
             Money amount = money(row.get("amount"), errors, "amount");
+            Money paid = paidSoFar(row.get("amount_paid"), amount, errors);
             LocalDate due = date(row.get("due_date"));
             if (row.get("due_date").isEmpty()) errors.add("due_date is required");
             else if (due == null) errors.add("due_date is not a date (use yyyy-MM-dd, dd/MM/yyyy or dd-MM-yyyy)");
 
             if (errors.isEmpty()) {
                 seen.put(invoiceNo, row.number());
-                valid.add(new InvoiceRow(row.number(), memberNo, invoiceNo, kind, period.isEmpty() ? null : period, amount.toString(), due.toString(),
-                        due.isBefore(today) ? "OVERDUE" : "ISSUED"));
+                valid.add(new InvoiceRow(row.number(), memberNo, invoiceNo, kind, period.isEmpty() ? null : period, amount.toString(), paid.toString(), due.toString(),
+                        paid.compareTo(amount) >= 0 ? "PAID" : paid.isPositive() ? "PARTIAL" : due.isBefore(today) ? "OVERDUE" : "ISSUED"));
                 validRefs.add(new RowResult(row.number(), invoiceNo, List.of()));
             } else {
                 if (!invoiceNo.isEmpty()) seen.putIfAbsent(invoiceNo, row.number());
@@ -354,6 +356,24 @@ public class ImportValidator {
         if (TRUE.contains(lower)) return Boolean.TRUE;
         if (FALSE.contains(lower)) return Boolean.FALSE;
         return null;
+    }
+
+    /** The optional amount_paid: zero or more, and never more than the invoice amount. Empty means nothing paid yet. */
+    private static Money paidSoFar(String text, Money amount, List<String> errors) {
+        if (text.isEmpty()) return Money.of(BigDecimal.ZERO);
+        try {
+            Money paid = Money.parse(text);
+            if (paid.amount().signum() < 0) {
+                errors.add("amount_paid cannot be negative");
+            } else if (amount != null && paid.compareTo(amount) > 0) {
+                errors.add("amount_paid cannot be more than the invoice amount");
+            } else {
+                return paid;
+            }
+        } catch (IllegalArgumentException e) {
+            errors.add("amount_paid is not a valid amount (use e.g. 500.00: digits only, at most 2 decimals, no currency symbol or commas)");
+        }
+        return Money.of(BigDecimal.ZERO);
     }
 
     private static Money money(String text, List<String> errors, String field) {

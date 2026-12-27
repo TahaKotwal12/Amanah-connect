@@ -47,6 +47,10 @@ public class Invoice extends TenantEntity {
     @Column(name = "amount_paid", nullable = false, precision = 14, scale = 2)
     private BigDecimal amountPaid = BigDecimal.ZERO;
 
+    /** Paid before the move to this system (import only); not backed by a payment record. */
+    @Column(name = "opening_paid", nullable = false, precision = 14, scale = 2)
+    private BigDecimal openingPaid = BigDecimal.ZERO;
+
     @Column(name = "due_date", nullable = false)
     private LocalDate dueDate;
 

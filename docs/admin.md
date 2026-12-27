@@ -68,15 +68,19 @@ changed since the dry run).
 | --- | --- |
 | members | **member_no**, **full_name**, email, phone, group, status (ACTIVE/INACTIVE), joined_on, consent_email |
 | openingBalances | **category**, **type** (INCOME/EXPENSE), **amount**, **as_of**, description |
-| openInvoices | **member_no**, **invoice_no**, **amount**, **due_date**, kind, period |
+| openInvoices | **member_no**, **invoice_no**, **amount** (total billed), **due_date**, amount_paid (already paid, default 0), kind, period |
 
 Dates: `yyyy-MM-dd`, `dd/MM/yyyy` or `dd-MM-yyyy`. Amounts: plain decimals with at most two places (`1250.50`).
 Categories must already exist and be active in the community.
 
 Decisions worth knowing:
 
-* An imported open invoice carries only what is **still owed** (`amount`, `amount_paid = 0`) under the old
-  system's number. It takes no number from the gap-free counters, and numbers shaped like this system's own
+* An imported invoice carries the amount billed and, optionally, what the member had **already paid** (`amount_paid`,
+  0 up to the amount) under the old system's number. Fully paid rows import as PAID, part paid as PARTIAL; the
+  paid part is stored on the invoice (`opening_paid`) with no payment record, receipt or ledger entry, so the
+  opening balances file stays the one place that brings money forward. Later payments and reversals add to or
+  take from it, and an invoice with money paid before the import cannot be cancelled. The member's dues statement,
+  dashboard and reports then show billed, paid and still owed per member. It takes no number from the gap-free counters, and numbers shaped like this system's own
   (`INV-2025-26/000001`) are refused so they cannot collide later.
 * Opening balances become ordinary manual ledger entries created by the super admin.
 * Nothing is emailed to imported members.
