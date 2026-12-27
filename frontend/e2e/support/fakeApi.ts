@@ -143,6 +143,24 @@ function communityRead(path: string): unknown {
       return { unread: 0, banners: [] }
     case '/settings':
       return { name: 'Lotus Residents', logoUrl: null, currency: 'INR', memberGroupLabel: 'Block' }
+    case '/dashboard/collection':
+      return {
+        currency: 'INR',
+        month: '2026-10',
+        previousMonth: '2026-09',
+        totals: { billed: '0.00', collected: '0.00', outstanding: '0.00', rate: null, invoices: 0 },
+        previous: {
+          billed: '0.00',
+          collected: '0.00',
+          outstanding: '0.00',
+          rate: null,
+          invoices: 0,
+        },
+        status: { paid: 0, partlyPaid: 0, unpaid: 0, overdue: 0 },
+        byCharge: [],
+        byGroup: [],
+        ageing: [],
+      }
     case '/dashboard':
       return {
         generatedAt: '2026-10-18T10:00:00Z',

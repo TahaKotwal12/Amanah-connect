@@ -77,6 +77,7 @@ export interface AnnouncementListParams extends PageParams {
 
 export const communityAdminKeys = {
   dashboard: () => [scope, 'dashboard'] as const,
+  collectionInsights: (month: string) => [scope, 'dashboard', 'collection', month] as const,
   plan: () => [scope, 'plan'] as const,
   notifications: () => [scope, 'notifications'] as const,
   notificationSummary: () => [scope, 'notifications', 'summary'] as const,

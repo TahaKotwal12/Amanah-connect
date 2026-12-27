@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchDashboard } from '../api/dashboard'
+import { fetchCollectionInsights, fetchDashboard } from '../api/dashboard'
 import { fetchOverdueInvoices } from '../api/invoices'
 import { communityAdminKeys } from '../queryKeys'
 
@@ -15,6 +15,15 @@ export function useOverdueInvoices() {
   return useQuery({
     queryKey: communityAdminKeys.defaulters.list({ size: 5 }),
     queryFn: () => fetchOverdueInvoices(5),
+    staleTime: 30_000,
+  })
+}
+
+/** How a month's collection is going. The key sits under the dashboard's, so anything that refreshes the dashboard refreshes this. */
+export function useCollectionInsights(month: string) {
+  return useQuery({
+    queryKey: communityAdminKeys.collectionInsights(month),
+    queryFn: () => fetchCollectionInsights(month),
     staleTime: 30_000,
   })
 }

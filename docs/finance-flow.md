@@ -26,6 +26,12 @@ unpaid after the due date ──▶ OVERDUE ──▶ defaulters list, reminders
 * Changing a charge's amount affects future bills only. Charges are never deleted; they are stopped.
 * Cash is recorded on the invoice with `POST /invoices/{id}/payments` (method `CASH`), which issues and emails the receipt.
 * The defaulters list and bulk reminders are on, as are the due and overdue reminder settings.
+* **Monthly collection insights** (dashboard, read only): `GET /community/dashboard/collection?month=YYYY-MM` (default the current India
+  month). A month means bills issued in it, not cancelled or draft, the same rule as the dashboard. It returns the month's billed, collected,
+  outstanding and collection rate against the month before; how many bills are paid, part paid and not paid (and how many are overdue);
+  billed and collected for each monthly charge (bills with no charge are "Other bills") and each member group (no group is null); and the
+  money owed on bills past their due date by how late (1 to 7, 8 to 30, over 30 days), across all months as of today. The rate is a percentage
+  with one decimal, or null when nothing was billed.
 * Expenses are plain ledger entries. Dividing an expense among members was removed (migration V18 dropped
   `invoices.expense_entry_id`).
 * **Still off in the screens** (code and API kept): creating an invoice by hand, donations, reports, and the ledger category manager.

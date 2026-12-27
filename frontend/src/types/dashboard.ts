@@ -42,3 +42,53 @@ export interface Dashboard {
   recentActivity: DashboardActivity[]
   collectionTrend: TrendPoint[]
 }
+
+/** One month's collection: bills issued in the month. `rate` is a percentage with one decimal, or null when nothing was billed. */
+export interface CollectionTotals {
+  billed: MoneyString
+  collected: MoneyString
+  outstanding: MoneyString
+  rate: string | null
+  invoices: number
+}
+export interface CollectionStatusCounts {
+  paid: number
+  partlyPaid: number
+  unpaid: number
+  overdue: number
+}
+export interface CollectionByCharge {
+  feePlanId: Uuid | null
+  name: string
+  invoices: number
+  billed: MoneyString
+  collected: MoneyString
+  outstanding: MoneyString
+  rate: string | null
+}
+export interface CollectionByGroup {
+  group: string | null
+  invoices: number
+  billed: MoneyString
+  collected: MoneyString
+  outstanding: MoneyString
+  rate: string | null
+}
+export interface CollectionAgeBucket {
+  label: string
+  fromDays: number
+  toDays: number | null
+  invoices: number
+  amount: MoneyString
+}
+export interface CollectionInsights {
+  currency: string
+  month: string
+  previousMonth: string
+  totals: CollectionTotals
+  previous: CollectionTotals
+  status: CollectionStatusCounts
+  byCharge: CollectionByCharge[]
+  byGroup: CollectionByGroup[]
+  ageing: CollectionAgeBucket[]
+}

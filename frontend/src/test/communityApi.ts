@@ -26,6 +26,17 @@ export function emptyCommunityApi(): Record<string, MockHandler> {
       currency: 'INR',
       memberGroupLabel: 'Group',
     }),
+    'GET /community/dashboard/collection': ok({
+      currency: 'INR',
+      month: '2026-10',
+      previousMonth: '2026-09',
+      totals: { billed: '0.00', collected: '0.00', outstanding: '0.00', rate: null, invoices: 0 },
+      previous: { billed: '0.00', collected: '0.00', outstanding: '0.00', rate: null, invoices: 0 },
+      status: { paid: 0, partlyPaid: 0, unpaid: 0, overdue: 0 },
+      byCharge: [],
+      byGroup: [],
+      ageing: [],
+    }),
     'GET /community/dashboard': ok({
       generatedAt: '2026-10-18T10:00:00Z',
       currency: 'INR',

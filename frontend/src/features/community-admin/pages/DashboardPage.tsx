@@ -20,6 +20,7 @@ import { PageHeader } from '@/shared/components/ui/page-header'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { StatCard } from '@/shared/components/ui/stat-card'
 import { StatusBadge } from '@/shared/components/ui/status-badge'
+import { CollectionInsightsPanel } from '../components/CollectionInsightsPanel'
 import { useDashboard, useOverdueInvoices } from '../hooks/useDashboard'
 import { useWriteAccess } from '../hooks/usePlan'
 
@@ -180,6 +181,8 @@ export default function DashboardPage() {
           <ChartSkeleton />
         )}
       </section>
+
+      <CollectionInsightsPanel />
 
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
         <Card>
