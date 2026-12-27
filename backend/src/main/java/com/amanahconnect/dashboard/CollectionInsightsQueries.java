@@ -42,14 +42,21 @@ public class CollectionInsightsQueries {
         this.clock = clock;
     }
 
-    /** @param monthText "YYYY-MM", or null for the current India month */
+    /** The month text that means every bill ever issued. */
+    public static final String ALL_TIME = "all";
+    private static final LocalDate FOREVER_START = LocalDate.of(1900, 1, 1);
+    private static final LocalDate FOREVER_END = LocalDate.of(9999, 1, 1);
+
+    /** @param monthText "YYYY-MM", "all" for all time, or null for the current India month */
     public CollectionInsights build(UUID communityId, String monthText) {
         LocalDate today = LocalDate.now(clock.withZone(IST));
-        YearMonth month = parse(monthText, today);
-        YearMonth before = month.minusMonths(1);
-        MapSqlParameterSource p = new MapSqlParameterSource("c", communityId)
-                .addValue("from", month.atDay(1)).addValue("to", month.plusMonths(1).atDay(1))
-                .addValue("pFrom", before.atDay(1)).addValue("pTo", month.atDay(1)).addValue("today", today);
+        boolean allTime = monthText != null && ALL_TIME.equalsIgnoreCase(monthText.trim());
+        YearMonth month = allTime ? null : parse(monthText, today);
+        YearMonth before = allTime ? null : month.minusMonths(1);
+        // All time has nothing before it: the comparison range is empty.
+        MapSqlParameterSource p = new MapSqlParameterSource("c", communityId).addValue("today", today)
+                .addValue("from", allTime ? FOREVER_START : month.atDay(1)).addValue("to", allTime ? FOREVER_END : month.plusMonths(1).atDay(1))
+                .addValue("pFrom", allTime ? FOREVER_START : before.atDay(1)).addValue("pTo", allTime ? FOREVER_START : month.atDay(1));
 
         String currency = jdbc.queryForObject("SELECT currency FROM communities WHERE id = :c", p, String.class);
         Totals totals = totals(p, "from", "to");
@@ -86,7 +93,7 @@ public class CollectionInsightsQueries {
                     return new ByGroup(rs.getString("grp"), rs.getLong("n"), Money.of(billed), Money.of(collected), Money.of(billed.subtract(collected)), rate(collected, billed));
                 });
 
-        return new CollectionInsights(currency, month.toString(), before.toString(), totals, previous, status, byCharge, byGroup, ageing(p));
+        return new CollectionInsights(currency, allTime ? ALL_TIME : month.toString(), allTime ? null : before.toString(), totals, previous, status, byCharge, byGroup, ageing(p));
     }
 
     private Totals totals(MapSqlParameterSource p, String from, String to) {

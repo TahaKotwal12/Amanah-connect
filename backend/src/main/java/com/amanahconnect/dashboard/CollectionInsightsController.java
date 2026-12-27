@@ -27,7 +27,7 @@ public class CollectionInsightsController {
     @GetMapping
     @Transactional(readOnly = true)
     @Operation(summary = "Monthly collection insights",
-            description = "How a month's collection is going (month=YYYY-MM, default the current India month): billed, collected, outstanding and the collection rate against the month before; "
+            description = "How a month's collection is going (month=YYYY-MM, or all for every bill ever issued; default the current India month): billed, collected, outstanding and the collection rate against the month before; "
                     + "how many bills are paid, partly paid and unpaid (and how many of those are overdue); billed and collected for each monthly charge and for each member group; "
                     + "and the unpaid money on bills past their due date by how late they are (as of today, all months). A month means bills issued in it. Read only.")
     public ResponseEntity<CollectionInsights> collection(@CurrentCommunity UUID communityId, @RequestParam(required = false) String month) {

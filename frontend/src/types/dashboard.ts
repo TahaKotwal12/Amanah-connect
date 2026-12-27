@@ -84,7 +84,8 @@ export interface CollectionAgeBucket {
 export interface CollectionInsights {
   currency: string
   month: string
-  previousMonth: string
+  /** Null for all time. */
+  previousMonth: string | null
   totals: CollectionTotals
   previous: CollectionTotals
   status: CollectionStatusCounts

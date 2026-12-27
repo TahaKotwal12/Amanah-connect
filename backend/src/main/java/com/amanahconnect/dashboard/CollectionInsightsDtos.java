@@ -29,6 +29,7 @@ public final class CollectionInsightsDtos {
     public record CollectionInsights(
             String currency,
             String month,
+            /** Null for all time, which has nothing before it to compare with. */
             String previousMonth,
             Totals totals,
             Totals previous,

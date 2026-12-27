@@ -146,6 +146,20 @@ class CollectionInsightsIT extends AbstractDeskIT {
     }
 
     @Test
+    void allTimeAddsUpEveryMonthAndHasNothingToCompareWith() {
+        seed();
+        JsonNode r = insights(sessionA, "?month=all");
+        assertThat(r.get("month").asString()).isEqualTo("all");
+        assertThat(r.get("previousMonth").isNull()).isTrue();
+        JsonNode t = r.get("totals");
+        assertThat(t.get("billed").asString()).isEqualTo("4700.00");
+        assertThat(t.get("collected").asString()).isEqualTo("1900.00");
+        assertThat(t.get("invoices").asLong()).isEqualTo(6);
+        assertThat(r.get("previous").get("invoices").asLong()).isZero();
+        assertThat(r.get("previous").get("rate").isNull()).isTrue();
+    }
+
+    @Test
     void aBadMonthIsRefused() {
         assertThat(call(sessionA, "GET", C + "?month=December", null).status()).isEqualTo(400);
         assertThat(call(sessionA, "GET", C + "?month=2026-13", null).status()).isEqualTo(400);

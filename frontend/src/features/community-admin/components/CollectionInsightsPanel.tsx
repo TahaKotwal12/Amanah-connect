@@ -11,8 +11,9 @@ import type { CollectionInsights } from '@/types'
 import { useCollectionInsights } from '../hooks/useDashboard'
 
 const MONTHS_BACK = 6
+const ALL_TIME = 'all'
 
-/** This month and the five before it, newest first, as YYYY-MM. */
+/** This month and the five before it, newest first, as YYYY-MM, then all time. */
 function monthOptions(): Array<{ value: string; label: string }> {
   const today = todayInIst()
   let year = Number(today.slice(0, 4))
@@ -27,6 +28,7 @@ function monthOptions(): Array<{ value: string; label: string }> {
       year -= 1
     }
   }
+  out.push({ value: ALL_TIME, label: 'All time' })
   return out
 }
 
@@ -34,9 +36,9 @@ function monthOptions(): Array<{ value: string; label: string }> {
 function rateTrend(
   rate: string | null,
   previous: string | null,
-  previousMonth: string,
+  previousMonth: string | null,
 ): Trend | undefined {
-  if (rate === null || previous === null) return undefined
+  if (rate === null || previous === null || previousMonth === null) return undefined
   const delta = Math.round((Number(rate) - Number(previous)) * 10) / 10
   const comparison = `vs ${formatMonth(previousMonth)}`
   if (delta === 0) return { direction: 'flat', value: '0 points', comparison, good: true }
@@ -118,13 +120,15 @@ function Body({ data }: { data: CollectionInsights }) {
   const { currency, totals, status } = data
   const money = (value: string) => formatMoney(value, { currency })
   const trend = rateTrend(totals.rate, data.previous.rate, data.previousMonth)
+  const allTime = data.month === ALL_TIME
+  const period = allTime ? 'all time' : formatMonth(data.month)
   const lateTotal = data.ageing.reduce((sum, bucket) => sum + bucket.invoices, 0)
 
   if (totals.invoices === 0) {
     return (
       <EmptyState
         headingLevel={3}
-        title={`Nothing was billed in ${formatMonth(data.month)}`}
+        title={allTime ? 'Nothing has been billed yet' : `Nothing was billed in ${period}`}
         description="Set up a monthly charge in Billing, or use Bill this month now."
       />
     )
@@ -140,7 +144,13 @@ function Body({ data }: { data: CollectionInsights }) {
           label="Collection rate"
           value={totals.rate === null ? 'None' : `${totals.rate}%`}
           {...(trend ? { trend } : {})}
-          hint={trend ? undefined : 'No bills last month to compare with'}
+          hint={
+            trend
+              ? undefined
+              : allTime
+                ? 'Every bill issued so far'
+                : 'No bills last month to compare with'
+          }
         />
       </div>
 
@@ -185,7 +195,7 @@ function Body({ data }: { data: CollectionInsights }) {
         <Breakdown
           title="By monthly charge"
           currency={currency}
-          empty="No charges billed in this month."
+          empty={allTime ? 'No charges billed yet.' : 'No charges billed in this month.'}
           rows={data.byCharge.map((row) => ({
             key: row.feePlanId ?? 'other',
             name: row.name,
@@ -198,7 +208,7 @@ function Body({ data }: { data: CollectionInsights }) {
         <Breakdown
           title="By group"
           currency={currency}
-          empty="No bills in this month."
+          empty={allTime ? 'No bills yet.' : 'No bills in this month.'}
           rows={data.byGroup.map((row) => ({
             key: row.group ?? 'none',
             name: row.group ?? 'No group',
