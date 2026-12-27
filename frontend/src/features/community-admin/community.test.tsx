@@ -233,6 +233,7 @@ describe('Community shell', () => {
     api({
       'GET /community/plan': ok(plan({ communityStatus: 'SUSPENDED' })),
       'GET /community/dashboard': ok(dashboard()),
+      'GET /community/payments': ok(page([])),
     })
     render('/admin/dashboard')
 
@@ -326,6 +327,7 @@ describe('Community shell', () => {
 describe('Community dashboard', () => {
   const full = () => ({
     'GET /community/dashboard': ok(dashboard()),
+    'GET /community/payments': ok(page([])),
     'GET /community/invoices': ok(page([invoice()])),
   })
 
@@ -381,6 +383,39 @@ describe('Community dashboard', () => {
     )
   })
 
+  it('lists the latest payments in a Collected card', async () => {
+    api({
+      ...full(),
+      'GET /community/payments': ok(
+        page([
+          {
+            id: 'p-9',
+            kind: 'PAYMENT',
+            invoiceId: 'inv-1',
+            invoiceNo: 'INV-0001',
+            memberId: 'm-1',
+            memberNo: 'M-0001',
+            payerName: 'Asha Rao',
+            amount: '750.00',
+            method: 'UPI',
+            reference: null,
+            receivedOn: '2026-12-20',
+            reversedOf: null,
+            reversalReason: null,
+            reversed: false,
+            receiptId: 'r-9',
+            receiptNo: 'R-0009',
+            createdAt: '2026-12-20T10:00:00Z',
+          },
+        ]),
+      ),
+    })
+    render('/admin/dashboard')
+    const table = await screen.findByRole('table', { name: 'Latest payments received' })
+    expect(within(table).getByRole('link', { name: 'Asha Rao' })).toBeInTheDocument()
+    expect(within(table).getByText('₹750.00')).toBeInTheDocument()
+  })
+
   it('has an empty state for nobody overdue, and an error with a retry', async () => {
     api({ ...full(), 'GET /community/invoices': ok(page([])) })
     render('/admin/dashboard')
@@ -390,6 +425,7 @@ describe('Community dashboard', () => {
 
     let attempts = 0
     api({
+      'GET /community/payments': ok(page([])),
       'GET /community/dashboard': () => {
         attempts += 1
         return attempts === 1 ? problem(500, 'INTERNAL_ERROR') : { status: 200, data: dashboard() }

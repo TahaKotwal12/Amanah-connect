@@ -20,6 +20,7 @@ export function emptyCommunityApi(): Record<string, MockHandler> {
     }),
     'GET /community/notifications/summary': ok({ unread: 0, banners: [] }),
     'GET /community/notifications': ok(page),
+    'GET /community/payments': ok(page),
     'GET /community/settings': ok({
       name: 'Test Community',
       logoUrl: null,

@@ -21,7 +21,7 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { StatCard } from '@/shared/components/ui/stat-card'
 import { StatusBadge } from '@/shared/components/ui/status-badge'
 import { CollectionInsightsPanel } from '../components/CollectionInsightsPanel'
-import { useDashboard, useOverdueInvoices } from '../hooks/useDashboard'
+import { useDashboard, useOverdueInvoices, useRecentPayments } from '../hooks/useDashboard'
 import { useWriteAccess } from '../hooks/usePlan'
 
 // Recharts is the heaviest dependency here: fetched after the numbers, not before.
@@ -67,6 +67,7 @@ function QuickAction({
 export default function DashboardPage() {
   const dashboard = useDashboard()
   const overdue = useOverdueInvoices()
+  const collected = useRecentPayments()
   const write = useWriteAccess()
   const d = dashboard.data
   const money = (amount: string | undefined) =>
@@ -247,6 +248,79 @@ export default function DashboardPage() {
                 headingLevel={3}
                 title="Nobody is overdue"
                 description="Invoices past their due date appear here."
+              />
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex-row items-center justify-between">
+            <CardTitle as="h2" className="text-lg">
+              Collected
+            </CardTitle>
+            <Button asChild variant="ghost" size="sm">
+              <Link to={`${paths.admin.billing}?tab=receipts`}>See all</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {collected.isError ? (
+              <ErrorState
+                headingLevel={3}
+                error={collected.error}
+                onRetry={() => void collected.refetch()}
+                retrying={collected.isFetching}
+              />
+            ) : collected.isLoading ? (
+              <Skeleton className="h-40" role="status" aria-label="Loading collected payments" />
+            ) : collected.data && collected.data.items.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-start text-sm">
+                  <caption className="sr-only">Latest payments received</caption>
+                  <thead>
+                    <tr className="border-b border-brand-100 text-muted">
+                      <th scope="col" className="py-2 pe-3 font-medium">
+                        Member
+                      </th>
+                      <th scope="col" className="py-2 pe-3 font-medium">
+                        Received
+                      </th>
+                      <th scope="col" className="py-2 text-end font-medium">
+                        Paid
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {collected.data.items.map((payment) => (
+                      <tr key={payment.id} className="border-b border-brand-50">
+                        <td className="py-2 pe-3">
+                          {payment.memberId ? (
+                            <Link
+                              to={paths.admin.member(payment.memberId)}
+                              className="font-medium text-brand-700 underline-offset-2 hover:underline"
+                            >
+                              {payment.payerName ?? payment.memberNo ?? 'Member'}
+                            </Link>
+                          ) : (
+                            <span className="font-medium">{payment.payerName ?? 'Payer'}</span>
+                          )}
+                          <span className="block text-xs text-muted">
+                            {payment.invoiceNo ?? payment.receiptNo}
+                          </span>
+                        </td>
+                        <td className="py-2 pe-3">{formatDate(payment.receivedOn)}</td>
+                        <td className="py-2 text-end tabular-nums">
+                          {formatMoney(payment.amount, { currency: d?.currency ?? 'INR' })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                headingLevel={3}
+                title="Nothing collected yet"
+                description="Payments you record appear here."
               />
             )}
           </CardContent>

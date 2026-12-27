@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchCollectionInsights, fetchDashboard } from '../api/dashboard'
-import { fetchOverdueInvoices } from '../api/invoices'
+import { fetchOverdueInvoices, fetchRecentPayments } from '../api/invoices'
 import { communityAdminKeys } from '../queryKeys'
 
 export function useDashboard() {
@@ -15,6 +15,14 @@ export function useOverdueInvoices() {
   return useQuery({
     queryKey: communityAdminKeys.defaulters.list({ size: 5 }),
     queryFn: () => fetchOverdueInvoices(5),
+    staleTime: 30_000,
+  })
+}
+
+export function useRecentPayments() {
+  return useQuery({
+    queryKey: communityAdminKeys.payments.list({ size: 5 }),
+    queryFn: () => fetchRecentPayments(5),
     staleTime: 30_000,
   })
 }
